@@ -1258,7 +1258,8 @@ function afterTyped(){if(!fast)seenLines.add(readKey());if(!voicedLine)quiet();
 }
 function advance(){
   if(!started||awaitingChoice||pendingScene||document.querySelector(".overlay.on"))return;
-  if(typing){fast=false;clearTimeout(skipTimer);stopVoice();clearTimeout(typeTimer);typing=false;textEl.textContent=currentLine.text;afterTyped();return}
+  // The first tap reveals text only; only advancing or skipping voice cancels it.
+  if(typing){fast=false;clearTimeout(skipTimer);clearTimeout(typeTimer);typing=false;textEl.textContent=currentLine.text;afterTyped();return}
   var sc=SCENES[state.scene];
   if(state.lineIdx<storyLineSet.length-1){$("#sceneCard").classList.remove("show");state.lineIdx++;showLine()}
   else finishScene();
@@ -1662,12 +1663,24 @@ var VOICE_PROFILES={
 };
 var localBanks={},voiceEpoch=0,voiceFX=[],voiceTimers=[],recordedVoice=null;
 var recordedVoiceCache=new Map();
+function fetchVoiceFile(url,retried){
+  return fetch(url).catch(function(e){
+    if(retried)throw e;
+    return null;
+  }).then(function(r){
+    if(r&&r.ok)return r;
+    if(!retried&&(!r||r.status===429||r.status>=500)){
+      return new Promise(function(done){setTimeout(done,250)}).then(function(){return fetchVoiceFile(url,true)});
+    }
+    throw Error("Voice unavailable");
+  });
+}
 function voiceBuffer(id,ctx){
   var pending=recordedVoiceCache.get(id);
   if(pending)recordedVoiceCache.delete(id);
-  else pending=fetch("./voice/"+encodeURIComponent(id)+".mp3").then(function(r){
-    if(!r.ok)throw Error("Voice unavailable");return r.arrayBuffer();
-  }).then(function(b){return ctx.decodeAudioData(b)}).catch(function(e){
+  else pending=fetchVoiceFile("./voice/"+encodeURIComponent(id)+".mp3",false)
+    .then(function(r){return r.arrayBuffer()})
+    .then(function(b){return ctx.decodeAudioData(b)}).catch(function(e){
     if(recordedVoiceCache.get(id)===pending)recordedVoiceCache.delete(id);
     throw e;
   });
@@ -1943,7 +1956,10 @@ $("#loadBtn").onclick=function(){
  var i=Number($("#saveSlot").value),entry=saveSlots[i];
  if(!entry){toast("還沒有存檔");return}
  (entry.seen||[]).forEach(function(key){seenLines.add(key)});
- branches=entry.branches.slice();syncBranches();restore(entry.current);toast("已讀取欄位 "+(i+1));
+ branches=entry.branches.slice();syncBranches();restore(entry.current);
+ // Resume the saved line's voice without replaying its scare, clues or effects.
+ if(currentLine)speakLine(currentLine);
+ toast("已讀取欄位 "+(i+1));
 };
 /* photo album: red figure approaches frame by frame */
 var PHOTOS=[{"image":"./assets/trailhead-group-1998.webp","ts":"傍晚","cap":"登山口。五個人都在。放大看看阿澈身後那棵樹。"},{"image":"./assets/shot56.webp","ts":"入夜","cap":"伯公廟。阿澈背後的手。"},{"image":"./assets/shot12.webp","ts":"入夜","cap":"山屋。腳印從門口往裡走。"},{"image":"./assets/red-girl-cabin-window.webp","ts":"明天","cap":"相機自己亮了。玻璃外面有雙眼睛。"},{"image":"./assets/shot57.webp","ts":"入夜","cap":"刪掉的照片。廟旁的紅色記號換了位置。"},{"image":"./assets/red-girl-reflection.webp","ts":"明天","cap":"再看一次。她已經進來了。"}];
