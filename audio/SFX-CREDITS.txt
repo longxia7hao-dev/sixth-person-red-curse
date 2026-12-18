@@ -3,3 +3,9 @@ sfx-zhe-possession-scream.mp3
 Source: https://freesound.org/people/starnezio/sounds/609973/
 License: https://creativecommons.org/publicdomain/zero/1.0/
 Edited for use in this game: trimmed, filtered, and faded.
+
+sfx-moshin-cackle.mp3
+“Goblin Cackle.wav” by spookymodem (Freesound), CC0 1.0 Universal.
+Source: https://freesound.org/people/spookymodem/sounds/202096/
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Edited for use in this game: trimmed, filtered, and layered under fourteen newly synthesized cackle pulses.
