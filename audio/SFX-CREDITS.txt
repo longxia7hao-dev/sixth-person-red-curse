@@ -1,0 +1,5 @@
+sfx-zhe-possession-scream.mp3
+“woman scream.wav” by starnezio (Freesound), CC0 1.0 Universal.
+Source: https://freesound.org/people/starnezio/sounds/609973/
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Edited for use in this game: trimmed, filtered, and faded.
