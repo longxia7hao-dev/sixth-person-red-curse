@@ -1071,7 +1071,7 @@ function gotoScene(id,resume,shot,cast,grade){
   storyLineSet=sc.lines.filter(lineAllowed);
   stage.classList.remove("falling");
   var bf=$("#blackoutFull");if(bf)bf.classList.remove("on");
-  state.scene=id;state.lineIdx=Math.min(resume||0,storyLineSet.length-1);state.visited++;awaitingChoice=false;
+  state.scene=id;state.lineIdx=Math.min(resume||0,storyLineSet.length-1);if(!restoring)state.visited++;awaitingChoice=false;
   if(id!=="__r")originalAudio.stopShots();
   originalAudio.enter(id);
   choicesEl.classList.remove("on");choicesEl.innerHTML="";
@@ -1081,8 +1081,10 @@ function gotoScene(id,resume,shot,cast,grade){
   setBg(shot||sc.bg,sc.zoom);
   /* do not put the cast on stage yet: showLine decides per line, so a
      narration / close-up opening never flashes a row of sprites */
-  if(restoring){}else if(sc.look)currentLook=sc.look;
-  else if(id!=="__r")currentLook="worn"; /* reactions inherit the stage they interrupt */
+  if(!restoring){
+    if(sc.look)currentLook=sc.look;
+    else if(id!=="__r")currentLook="worn";
+  } /* reactions inherit the stage they interrupt */
   currentCast=cast||sc.cast||[];
   clearTimeout(castHideTimer);
   castLayer.innerHTML="";castRenderedKey="";
@@ -1092,7 +1094,8 @@ function gotoScene(id,resume,shot,cast,grade){
   sixthEl.classList.toggle("bowed",!!sc.bow);
   $("#progressBar").style.width=(sc.progress||state.progress||5)+"%";
   if(sc.progress)state.progress=sc.progress;
-  if(sc.card)showCard(sc.card);
+  if(sc.card&&!restoring)showCard(sc.card);
+  else $("#sceneCard").classList.remove("show");
   showLine();
 }
 function parseCast(spec){
@@ -1147,7 +1150,8 @@ function showLine(){quiet();
   if(recorded)setTimeout(function(){if(seenEpoch===sceneEpoch&&currentLine===line)originalAudio.one(recorded,.58)},REDUCED?0:440);
   nextHint.classList.remove("on");
   var lastBl=state.backlog[state.backlog.length-1];
-  if(!lastBl||lastBl.who!==line.who||lastBl.text!==line.text)state.backlog.push({who:line.who,text:line.text+(opt.gloss?"（"+opt.gloss+"）":""),whisper:whisper});
+  var transcript=line.text+(opt.gloss?"（"+opt.gloss+"）":"");
+  if(!restoring&&(!lastBl||lastBl.who!==line.who||lastBl.text!==transcript))state.backlog.push({who:line.who,text:transcript,whisper:whisper});
   if(fast&&!seenLines.has(readKey()))fast=false;
   if(fast||restoring){stopVoice()}else if(opt.voiceDelay){stopVoice();voiceTimers.push(setTimeout(function(){if(currentLine===line&&sceneEpoch===seenEpoch)speakLine(line)},opt.voiceDelay));}
   else speakLine(line);
