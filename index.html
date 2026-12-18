@@ -432,7 +432,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 #openingCast .rig{max-height:32vw}
 #castLayer .rig{max-height:var(--castMax,75vw)}
 #stage #castLayer{transition:opacity .2s ease;transform:none}
-#stage #castLayer.cast-hidden{visibility:hidden}
+#stage #castLayer.cast-hidden,#stage #castLayer.portrait-loading{visibility:hidden}
 /* Render each in-game portrait as one surface, rather than letting WebKit
    independently composite several transparent images and filters per actor. */
 #castLayer .actor.flat-portrait,#castLayer .flat-portrait .figWrap{filter:none;transition:none}
@@ -832,10 +832,10 @@ var portraitObserver=new MutationObserver(function(entries){
 function paintPortrait(d){
   if(!d.isConnected||!d._portrait)return;
   var p=d._portrait, a=p.assets, c=p.canvas, ctx=p.context;
-  if(!a.base.complete||!a.base.naturalWidth)return;
+  if(!a.base._ready||!a.base.naturalWidth)return;
   ctx.clearRect(0,0,c.width,c.height);
   [a.base,a[d.dataset.mood],a["m"+d.dataset.mouth],d.classList.contains("blink")&&a.blink].forEach(function(img){
-    if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,c.width,c.height);
+    if(img&&img._ready&&img.naturalWidth)ctx.drawImage(img,0,0,c.width,c.height);
   });
   var isDim=d.classList.contains("dim"), isSpeaking=d.classList.contains("speaking");
   var dark=(d.dataset.look==="worn"?.18:.06)+(isDim?.14:0);
@@ -843,6 +843,12 @@ function paintPortrait(d){
   ctx.fillStyle=isSpeaking&&dark<.1?"rgba(255,255,255,.045)":"rgba(5,10,12,"+dark+")";
   ctx.fillRect(0,0,c.width,c.height);
   ctx.globalCompositeOperation="source-over";
+}
+function revealPortraits(){
+  var actors=Array.from(castLayer.querySelectorAll(".flat-portrait"));
+  if(actors.some(function(el){return !el._portrait.assets.base._ready}))return;
+  actors.forEach(paintPortrait);
+  castLayer.classList.remove("portrait-loading");
 }
 function mountFlatPortrait(d,key,st){
   var canvas=document.createElement("canvas");
@@ -853,15 +859,33 @@ function mountFlatPortrait(d,key,st){
   if(!portraitAssets[key]){
     var images={};
     ["base","angry","fear","m1","m2","blink"].forEach(function(n){
-      var img=new Image();img.src="./assets/"+key+"-"+n+".webp";images[n]=img;
+      var img=new Image();images[n]=img;
       img.addEventListener("load",function(){
-        castLayer.querySelectorAll(".flat-portrait").forEach(function(el){
+        img._ready=true;
+        if(n==="base")revealPortraits();
+        else castLayer.querySelectorAll(".flat-portrait").forEach(function(el){
           if(el.dataset.who===key)paintPortrait(el);
         });
       });
+      img.addEventListener("error",function(){
+        if(n!=="base")return;
+        // If one image fails, fall back to a single static image with its label.
+        castLayer.querySelectorAll(".flat-portrait").forEach(function(el){
+          if(el.dataset.who===key){
+            delete el._portrait;
+            el.classList.remove("flat-portrait");
+            var fallback=new Image();fallback.className="charImg";fallback.alt=st.name;
+            fallback.src="./assets/"+key+"-base.webp?retry=1";
+            el.querySelector(".figWrap").replaceChildren(fallback);
+          }
+        });
+        img._ready=true;revealPortraits();
+      },{once:true});
+      img.src="./assets/"+key+"-"+n+".webp";
     });
     portraitAssets[key]=images;
   }
+  if(portraitAssets[key].base._ready&&!portraitAssets[key].base.naturalWidth)return false;
   d.classList.add("flat-portrait");
   var wrap=document.createElement("div");wrap.className="figWrap";wrap.appendChild(canvas);d.appendChild(wrap);
   d._portrait={canvas:canvas,context:ctx,assets:portraitAssets[key]};
@@ -1024,6 +1048,7 @@ function renderCast(cast){
   castRenderedKey=JSON.stringify(cast||[])+"|"+currentLook;
   portraitObserver.disconnect();
   castLayer.innerHTML="";
+  castLayer.classList.add("portrait-loading");
   var list=cast||[],n=list.length;
   var baseH=n>=6?42:n===5?44:n===4?47:n===3?52:n===2?56:60; /* figure height, % of stage */
   var capH=n>=6?39:n===5?32:n===4?39:n===3?49:n===2?66:88; /* same, in vw, for portrait */
@@ -1035,8 +1060,9 @@ function renderCast(cast){
     var span=figSpan(faceState(a[0],currentLook));
     d.style.height="min("+(baseH/span).toFixed(2)+"%,"+(capH/span).toFixed(2)+"vw)";
     d.style.zIndex=String(20-Math.round(Math.abs(i-(n-1)/2)*2)); /* centre front, edges back */
-    castLayer.appendChild(d);paintPortrait(d);
+    castLayer.appendChild(d);
   });
+  revealPortraits();
 }
 function setGaze(el,targetX,tiltBoost){
   /* no painted pupils: the whole figure leans a touch toward whoever is
