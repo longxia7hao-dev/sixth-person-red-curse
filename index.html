@@ -294,6 +294,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 .setRow{display:flex;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px dashed rgba(236,227,208,.16);flex-wrap:wrap}
 .setRow:last-of-type{border-bottom:none}
 .setRow .lab{flex:0 0 92px;font-size:14.5px;letter-spacing:.1em}
+.saveSlot{color:var(--ink);background:#19211d;border:1px solid #716554;border-radius:6px;min-height:42px;padding:0 7px;font:inherit}
 .setRow .note{flex-basis:100%;font-size:12px;color:var(--ink-dim);line-height:1.6}
 .seg{display:flex;gap:6px}
 .seg button{min-height:40px;padding:6px 16px;border-radius:99px;border:1px solid rgba(236,227,208,.3);background:transparent;color:var(--ink);font-size:13.5px}
@@ -630,8 +631,8 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
       <div class="setRow"><span class="lab">結局圖鑑</span><div class="seg"><button id="galleryBtn" type="button">查看 24 種結局</button></div>
         <span class="note">已解鎖的結局儲存在這個瀏覽器。</span></div>
       <div class="setRow ingameOnly"><span class="lab">重新開始</span><div class="seg"><button id="soundBtn" type="button" aria-pressed="false">配樂／環境音 開</button><button id="restartBtn" type="button">重來</button></div></div>
-      <div class="setRow ingameOnly"><span class="lab">存檔</span><div class="seg"><button id="saveBtn" type="button">存檔</button><button id="loadBtn" type="button">讀檔</button></div>
-        <span class="note" id="saveNote">關閉頁面後，存檔不會保留。</span></div>
+      <div class="setRow ingameOnly"><label class="lab" for="saveSlot">存檔</label><select class="saveSlot" id="saveSlot" aria-label="選擇存檔欄位"><option value="0">欄位 1</option><option value="1">欄位 2</option><option value="2">欄位 3</option></select><div class="seg"><button id="saveBtn" type="button">存檔</button><button id="loadBtn" type="button">讀檔</button></div>
+        <span class="note" id="saveNote">存檔保留在此瀏覽器。</span></div>
       <div class="setRow ingameOnly"><span class="lab">重玩</span><div class="seg"><button id="skipRead" type="button">快轉已讀</button><button type="button" id="rewindMenu" disabled>上個選擇</button></div></div>
 <details class="ingameOnly"><summary style="cursor:pointer;padding:12px">回到本輪任一分岔</summary><div id="branchList"></div></details>
 <button class="bigbtn" id="settingsClose" type="button">回到故事</button></div>
@@ -860,7 +861,7 @@ var BG={homePack:"./assets/home0.webp",homeFall:"./assets/home1.webp",creek:"./a
 var BG_POS={wardEmpty:"31% 44%",amaImpact:"center 45%",amaClose:"center 49%",amaHands:"54% 44%",homePack:"62% 38%",homeFall:"16% 46%",ambulance:"44% 44%",amaWindow:"72% 8%"};
 ["homePack","homeFall","ambulance","amaBed","amaWindow","talisman","amaImpact","amaClose","amaHands","amaHandsAfter","wardEmpty"].forEach(function(k){var im=new Image();im.src=BG[k]});
 var SPEAKER_KEY={"阿澈":"you","林學姐":"lin","阿哲":"zhe","小彤":"tong","老吳":"wu","阿嬤":"ama"};
-var state,typing=false,typeTimer=null,currentLine=null,awaitingChoice=false,started=false,menuAdmitted=false,menuAdmittedAt=0,textSpeed=1,savedGame=null;
+var state,typing=false,typeTimer=null,currentLine=null,awaitingChoice=false,started=false,menuAdmitted=false,menuAdmittedAt=0,textSpeed=1;
 function freshState(){return {scene:null,lineIdx:0,fog:35,trust:0,clues:{},flags:{},history:[],visited:0,backlog:[],photos:{}}}
 state=freshState();
 
@@ -1681,6 +1682,7 @@ function setVoice(on){
 }
 function syncSettings(){
   document.querySelectorAll(".ingameOnly").forEach(function(el){el.style.display=started?"":"none"});
+  if(started)syncSaveSlots();
   $("#settingsClose").textContent=started?"回到故事":"回到主目錄";
   var m={setVoiceOn:voiceOn,setVoiceOff:!voiceOn,setAmbOn:soundOn,setAmbOff:!soundOn};
   Object.keys(m).forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute("aria-pressed",m[id]?"true":"false")});
@@ -1762,13 +1764,37 @@ $("#skipRead").onclick=function(){
  if(!seenLines.has(readKey())||awaitingChoice||pendingScene){toast("已到未讀對話或選擇");return}
  fast=true;runRead()
 };
+var saveSlots=[null,null,null],saveReady=true;
+try{
+ for(var i=0;i<3;i++){
+   var cached=JSON.parse(localStorage.getItem("red-curse-ch1-slot-"+i)||"null");
+   if(cached&&cached.current&&cached.current.state&&Array.isArray(cached.branches)){
+     var id=cached.current.state.scene;
+     if(SCENES[id]||(id==="__r"&&cached.current.reaction))saveSlots[i]=cached;
+   }
+ }
+}catch(_){saveReady=false}
+function syncSaveSlots(){
+ var input=$("#saveSlot");
+ Array.from(input.options).forEach(function(o,i){o.textContent="欄位 "+(i+1)+(saveSlots[i]?" · 已存":"")});
+ var item=saveSlots[Number(input.value)];
+ $("#loadBtn").disabled=!item;
+ $("#saveNote").textContent=(item?"上次存檔："+item.title+"。":"這個欄位還沒有存檔。")+(saveReady?" 存檔保留在此瀏覽器。":" 此瀏覽器目前僅能暫存。");
+}
+$("#saveSlot").onchange=syncSaveSlots;
 $("#saveBtn").onclick=function(){
- savedGame={current:snap(),branches:branches.slice()};
- $("#saveNote").textContent="已存檔 · "+(SCENES[state.scene].card||["","選擇之後"])[1];toast("已存檔")
+ var i=Number($("#saveSlot").value);
+ var card=SCENES[state.scene].card;
+ var entry={current:snap(),branches:branches.slice(),seen:Array.from(seenLines),title:card?(card[0]||card[1]):"選擇之後"};
+ saveSlots[i]=entry;
+ try{localStorage.setItem("red-curse-ch1-slot-"+i,JSON.stringify(entry));saveReady=true}catch(_){saveReady=false}
+ syncSaveSlots();toast(saveReady?"已存到欄位 "+(i+1):"已暫存，關閉頁面後不會保留");
 };
 $("#loadBtn").onclick=function(){
- if(!savedGame){toast("還沒有存檔");return}
- branches=savedGame.branches.slice();syncBranches();restore(savedGame.current);toast("已讀檔")
+ var i=Number($("#saveSlot").value),entry=saveSlots[i];
+ if(!entry){toast("還沒有存檔");return}
+ (entry.seen||[]).forEach(function(key){seenLines.add(key)});
+ branches=entry.branches.slice();syncBranches();restore(entry.current);toast("已讀取欄位 "+(i+1));
 };
 /* photo album: red figure approaches frame by frame */
 var PHOTOS=[{"image":"./assets/trailhead-group-1998.webp","ts":"傍晚","cap":"登山口。五個人都在。放大看看阿澈身後那棵樹。"},{"image":"./assets/shot56.webp","ts":"入夜","cap":"伯公廟。阿澈背後的手。"},{"image":"./assets/shot12.webp","ts":"入夜","cap":"山屋。腳印從門口往裡走。"},{"image":"./assets/shot10.webp","ts":"明天","cap":"相機自己亮了。玻璃外面有雙眼睛。"},{"image":"./assets/shot57.webp","ts":"入夜","cap":"刪掉的照片。廟旁的紅色記號換了位置。"},{"image":"./assets/shot58.webp","ts":"明天","cap":"再看一次。她已經進來了。"}];
