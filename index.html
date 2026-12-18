@@ -433,6 +433,10 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 #castLayer .rig{max-height:var(--castMax,75vw)}
 #stage #castLayer{transition:opacity .2s ease;transform:none}
 #stage #castLayer.cast-hidden{visibility:hidden}
+/* Render each in-game portrait as one surface, rather than letting WebKit
+   independently composite several transparent images and filters per actor. */
+#castLayer .actor.flat-portrait,#castLayer .flat-portrait .figWrap{filter:none;transition:none}
+#castLayer .flat-portrait canvas{display:block;width:100%;height:100%;pointer-events:none}
 #stage[data-story-bg=p104] #bg,#stage[data-story-bg=p80] #bg,#stage[data-story-bg=p98] #bg,#stage[data-story-bg=p99] #bg,#stage[data-story-bg=p17] #bg,#stage[data-story-bg=p5] #bg,#stage[data-story-bg=p8] #bg,#stage[data-story-bg=p11] #bg,#stage[data-story-bg=p56] #bg,#stage[data-story-bg=p97] #bg{inset:4% 0 19%;background-size:contain!important;background-repeat:no-repeat;animation:none!important}
 #branchList button{white-space:normal;font-size:14px;line-height:1.5}
 </style>
@@ -819,7 +823,52 @@ function startBlink(el,who){
    its under-foot margin, aspect untouched, so the same h renders the
    same size person for every character and every condition stage. */
 function figSpan(st){return st.fig?st.fig[1]-st.fig[0]:1}
-function makeActor(key,x,h,pose,delay,look){
+var portraitAssets=Object.create(null);
+var portraitObserver=new MutationObserver(function(entries){
+  var dirty=new Set();
+  entries.forEach(function(entry){dirty.add(entry.target)});
+  dirty.forEach(paintPortrait);
+});
+function paintPortrait(d){
+  if(!d.isConnected||!d._portrait)return;
+  var p=d._portrait, a=p.assets, c=p.canvas, ctx=p.context;
+  if(!a.base.complete||!a.base.naturalWidth)return;
+  ctx.clearRect(0,0,c.width,c.height);
+  [a.base,a[d.dataset.mood],a["m"+d.dataset.mouth],d.classList.contains("blink")&&a.blink].forEach(function(img){
+    if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,0,0,c.width,c.height);
+  });
+  var isDim=d.classList.contains("dim"), isSpeaking=d.classList.contains("speaking");
+  var dark=(d.dataset.look==="worn"?.18:.06)+(isDim?.14:0);
+  ctx.globalCompositeOperation="source-atop";
+  ctx.fillStyle=isSpeaking&&dark<.1?"rgba(255,255,255,.045)":"rgba(5,10,12,"+dark+")";
+  ctx.fillRect(0,0,c.width,c.height);
+  ctx.globalCompositeOperation="source-over";
+}
+function mountFlatPortrait(d,key,st){
+  var canvas=document.createElement("canvas");
+  canvas.height=720;canvas.width=Math.round(720*st.ar);
+  canvas.setAttribute("role","img");canvas.setAttribute("aria-label",st.name);
+  var ctx=canvas.getContext("2d");
+  if(!ctx)return false;
+  if(!portraitAssets[key]){
+    var images={};
+    ["base","angry","fear","m1","m2","blink"].forEach(function(n){
+      var img=new Image();img.src="./assets/"+key+"-"+n+".webp";images[n]=img;
+      img.addEventListener("load",function(){
+        castLayer.querySelectorAll(".flat-portrait").forEach(function(el){
+          if(el.dataset.who===key)paintPortrait(el);
+        });
+      });
+    });
+    portraitAssets[key]=images;
+  }
+  d.classList.add("flat-portrait");
+  var wrap=document.createElement("div");wrap.className="figWrap";wrap.appendChild(canvas);d.appendChild(wrap);
+  d._portrait={canvas:canvas,context:ctx,assets:portraitAssets[key]};
+  portraitObserver.observe(d,{attributes:true,attributeFilter:["class","data-mouth","data-mood"]});
+  return true;
+}
+function makeActor(key,x,h,pose,delay,look,inGame){
   var d=document.createElement("div"),st=faceState(key,look);
   d.className="actor"+(pose==="walk"?" walk":"")+(key==="girl"?" girl":"")+(look?" look-"+look:"");
   if(st.rig)d.classList.add("rig");d.dataset.who=key;d.dataset.x=x;if(look)d.dataset.look=look;
@@ -828,7 +877,7 @@ function makeActor(key,x,h,pose,delay,look){
   d.style.aspectRatio=String(st.ar);
   d.style.animationDelay=(delay||0)+"s";
   d.style.zIndex=10+Math.round(h);
-  d.innerHTML=actorHTML(key,look);
+  if(!(inGame&&st.rig&&mountFlatPortrait(d,key,st)))d.innerHTML=actorHTML(key,look);
   var fw=d.querySelector(".figWrap");
   fw.style.animationDuration=(3.3+Math.random()*1.3).toFixed(2)+"s";
   fw.style.animationDelay=(-Math.random()*3).toFixed(2)+"s";
@@ -956,7 +1005,7 @@ function updateStageFocus(line,whisper){
   }else{
     castLayer.classList.add("cast-hidden");
     castHideTimer=setTimeout(function(){
-      if(castLayer.classList.contains("cast-hidden")){castLayer.innerHTML="";castRenderedKey=""}
+      if(castLayer.classList.contains("cast-hidden")){portraitObserver.disconnect();castLayer.innerHTML="";castRenderedKey=""}
     },REDUCED?0:680);
   }
   applySixthFocus();
@@ -973,19 +1022,20 @@ function updateStageFocus(line,whisper){
    only exceptions, and neither goes through here as a standing peer. */
 function renderCast(cast){
   castRenderedKey=JSON.stringify(cast||[])+"|"+currentLook;
+  portraitObserver.disconnect();
   castLayer.innerHTML="";
   var list=cast||[],n=list.length;
   var baseH=n>=6?42:n===5?44:n===4?47:n===3?52:n===2?56:60; /* figure height, % of stage */
   var capH=n>=6?39:n===5?32:n===4?39:n===3?49:n===2?66:88; /* same, in vw, for portrait */
   var xs=n>=6?[14,28.4,42.8,57.2,71.6,86]:n===5?[11,30.5,50,69.5,89]:n===4?[14,38,62,86]:n===3?[24,50,76]:n===2?[35,65]:[50];
   list.forEach(function(a,i){
-    var d=makeActor(a[0],xs[i]!==undefined?xs[i]:a[1],baseH,a[3]||"idle",i*0.13,currentLook);
+    var d=makeActor(a[0],xs[i]!==undefined?xs[i]:a[1],baseH,a[3]||"idle",i*0.13,currentLook,true);
     /* same visible height for all: divide by each image's figure span
        so headroom in the cut-out never makes one person taller */
     var span=figSpan(faceState(a[0],currentLook));
     d.style.height="min("+(baseH/span).toFixed(2)+"%,"+(capH/span).toFixed(2)+"vw)";
     d.style.zIndex=String(20-Math.round(Math.abs(i-(n-1)/2)*2)); /* centre front, edges back */
-    castLayer.appendChild(d);
+    castLayer.appendChild(d);paintPortrait(d);
   });
 }
 function setGaze(el,targetX,tiltBoost){
@@ -1088,7 +1138,7 @@ function gotoScene(id,resume,shot,cast,grade){
   } /* reactions inherit the stage they interrupt */
   currentCast=cast||sc.cast||[];
   clearTimeout(castHideTimer);
-  castLayer.innerHTML="";castRenderedKey="";
+  portraitObserver.disconnect();castLayer.innerHTML="";castRenderedKey="";
   castLayer.classList.add("cast-hidden");
   sixthVisible=false;sixthEl.style.opacity=0;
   setSixth(sc.sixth);
