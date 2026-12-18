@@ -169,13 +169,23 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 
 /* ---------- opening / main menu ---------- */
 #opening{position:absolute;inset:0;z-index:40;overflow:hidden;background:#050e10}
-#opening .bgimg{position:absolute;inset:-4%;background:url(./assets/23517d6261726e039ed2e6.webp) center 40%/cover;animation:kenburns 30s ease-in-out infinite alternate;filter:brightness(.86) contrast(1.08) saturate(.94)}
+#opening .bgimg{position:absolute;inset:-4%;background:url(./assets/23517d6261726e039ed2e6.webp) center 40%/cover;animation:kenburns 30s ease-in-out infinite alternate;filter:brightness(.86) contrast(1.08) saturate(.94);container-type:size}
+/* The figure is anchored to the actual forest photo rather than to the
+   viewport, so her hidden half stays behind the same trunk on any crop. */
+#openingTreeGhost{position:absolute;--forest-h:max(100cqh,42.857143cqw);--forest-w:max(100cqw,233.333333cqh);
+  left:calc((100cqw - var(--forest-w))*.5 + var(--forest-w)*.542);
+  top:calc((100cqh - var(--forest-h))*.4 + var(--forest-h)*.325);
+  height:calc(var(--forest-h)*.255);width:auto;max-width:none;transform:translateX(-50%);
+  clip-path:polygon(0 0,73% 0,70% 38%,64% 73%,54% 100%,0 100%);
+  visibility:hidden;opacity:0;pointer-events:none;filter:brightness(1.36) contrast(1.10) saturate(1.17)}
+#opening.bolt #openingTreeGhost{visibility:visible;opacity:.94}
 #opening .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,9,10,.55),rgba(3,9,10,.14) 38%,rgba(3,9,10,.88) 90%)}
 #openingCast{position:absolute;left:0;right:0;bottom:25%;height:31%;pointer-events:none;z-index:3}
-#opening .menu-death{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;visibility:hidden;opacity:0;
+#opening .menu-death{position:absolute;left:50%;bottom:var(--death-foot,0%);height:var(--death-size,100%);width:auto;
+  max-width:none;transform:translateX(-50%);opacity:0;visibility:hidden;
   filter:brightness(1.17) contrast(1.2) saturate(.69) drop-shadow(0 9px 12px #000a)}
-#opening.bolt #openingCast .charImg{filter:brightness(1.04) contrast(1.1)}
-#opening.bolt .menu-death{visibility:visible;opacity:1}
+#opening.bolt #openingCast .charImg,#opening.bolt #openingCast .variantImg{visibility:hidden}
+#opening.bolt #openingCast .menu-death{visibility:visible;opacity:1}
 #openingLightning{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;
   background:radial-gradient(ellipse at 56% 30%,#d7eaff 0%,#a4b9cd 37%,#647c94 81%);mix-blend-mode:screen}
 #opening.bolt #openingLightning{animation:menuBolt 330ms ease-out both}
@@ -417,8 +427,6 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 .actor.rig .figWrap img{filter:none}
 .rig .variantImg{transition:opacity 45ms linear}
 .rig[data-mouth="1"] .m1,.rig[data-mouth="2"] .m2,.rig[data-mood="angry"] .angry,.rig[data-mood="fear"] .fear{opacity:1}
-#opening.bolt .rig .variantImg{visibility:hidden}
-#opening.bolt .rig .menu-reaction{visibility:visible;opacity:1}
 #openingCast .rig{max-height:34vw}
 #castLayer.cast-hidden{visibility:hidden;transform:none;transition:none}
 #cameraCloseup .camera-lcd{object-fit:contain;background:black}
@@ -707,7 +715,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
     </div>
   </section>
   <section id="opening" aria-label="主目錄" hidden>
-    <div class="bgimg"></div><div class="shade"></div>
+    <div class="bgimg"><img id="openingTreeGhost" src="./assets/04ef39a881797e0904759a.webp" alt="" aria-hidden="true" decoding="async"></div><div class="shade"></div>
     <div class="foglayer fog-b" style="z-index:2"></div>
     <div id="openingCast"></div>
     <div id="vignette" style="z-index:4"></div>
@@ -1673,11 +1681,18 @@ function thunder(){
 
 /* ================= wiring ================= */
 function openingCast(){
-  var wrap=$("#openingCast");
+  var wrap=$("#openingCast"),bounds={wu:[31,944,945],tong:[138,950,950],lin:[126,950,950],zhe:[58,950,950],you:[26,907,907]};
   [["wu",11],["tong",30.5],["lin",50],["zhe",69.5],["you",89]].forEach(function(a,i){
-    var d=makeActor(a[0],a[1],88,"walk",0.5+i*0.16,"clean");
+    var key=a[0],living=faceState(key,"clean"),d=makeActor(key,a[1],88,"walk",0.5+i*0.16,"clean");
     d.style.zIndex=String(20-Math.abs(i-2)*2);
-    d.querySelector(".fear").classList.add("menu-reaction");
+    var g=bounds[key],height=figSpan(living)*g[2]/(g[1]-g[0]);
+    var dead=new Image();
+    dead.className="menu-death";dead.alt="";
+    dead.setAttribute("aria-hidden","true");
+    dead.style.setProperty("--death-size",(height*100).toFixed(2)+"%");
+    dead.style.setProperty("--death-foot",((1-living.fig[1])-height*(1-g[1]/g[2]))*100+"%");
+    dead.src="./assets/menu-death-"+key+".webp";
+    d.querySelector(".figWrap").appendChild(dead);
     wrap.appendChild(d);
   });
 }
@@ -2492,10 +2507,11 @@ function scheduleMenuBolt(delay){
 function menuBolt(){
   menuBoltTimer=null;
   if(!menuAdmitted||started||document.hidden)return;
-  var op=$("#opening"),art=op.querySelectorAll(".menu-reaction");
-  if(scareOn&&!REDUCED&&!document.querySelector(".overlay.on")&&art.length===5&&Array.from(art).every(function(im){return im.complete&&im.naturalWidth;})){
+  var op=$("#opening"),art=op.querySelectorAll("#openingCast .menu-death"),girl=$("#openingTreeGhost");
+  if(scareOn&&!REDUCED&&!document.querySelector(".overlay.on")&&art.length===5&&girl.complete&&girl.naturalWidth&&Array.from(art).every(function(im){return im.complete&&im.naturalWidth;})){
+    clearTimeout(menuBoltEnd);
     op.classList.add("bolt");
-    menuBoltEnd=setTimeout(function(){op.classList.remove("bolt")},330);
+    menuBoltEnd=setTimeout(function(){op.classList.remove("bolt")},760);
   }
   menuWeather.strike();
   scheduleMenuBolt(10500+Math.random()*5200);
