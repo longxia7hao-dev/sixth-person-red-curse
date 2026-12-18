@@ -9,3 +9,12 @@ sfx-moshin-cackle.mp3
 Source: https://freesound.org/people/spookymodem/sounds/202096/
 License: https://creativecommons.org/publicdomain/zero/1.0/
 Edited for use in this game: trimmed, filtered, and layered under fourteen newly synthesized cackle pulses.
+
+sfx-ama-fall-glass-impact.mp3 and sfx-ward-window-impact.mp3
+Impact-focused mixes prepared from the game's existing glass recordings.
+
+sfx-door-knocks-sharp.mp3, sfx-door-knocks-echo.mp3, and sfx-door-knock-inside.mp3
+Original procedural wood-door knocks created for this game.
+
+sfx-paper-bridge-laugh-hit.mp3
+Shortened entrance of the game's existing paper-effigy laugh, preserving the original performance.
