@@ -168,24 +168,30 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 @keyframes choiceIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* ---------- opening / main menu ---------- */
-#opening{position:absolute;inset:0;z-index:40;overflow:hidden;background:#050e10}
-#opening .bgimg{position:absolute;inset:-4%;background:url(./assets/23517d6261726e039ed2e6.webp) center 40%/cover;animation:kenburns 30s ease-in-out infinite alternate;filter:brightness(.86) contrast(1.08) saturate(.94);container-type:size}
-/* The figure is anchored to the actual forest photo rather than to the
-   viewport, so her hidden half stays behind the same trunk on any crop. */
+#opening{position:absolute;inset:0;z-index:40;overflow:hidden;background:#050e10;
+  --menu-base:75%;--menu-base-on-photo:73.148148cqh;--menu-girl-overlap:.76;--menu-portrait-h:clamp(158px,24vw,248px)}
+#opening .bgimg{position:absolute;inset:-4%;background:url(./assets/23517d6261726e039ed2e6.webp) center 40%/cover;filter:brightness(.86) contrast(1.08) saturate(.94);container-type:size}
+/* The same trunk blocks her sideways, while the front row blocks her below the waist. */
 #openingTreeGhost{position:absolute;--forest-h:max(100cqh,42.857143cqw);--forest-w:max(100cqw,233.333333cqh);
+  --girl-source-h:min(calc(var(--forest-h)*.18),38cqw,184px);
   left:calc((100cqw - var(--forest-w))*.5 + var(--forest-w)*.542);
-  top:calc((100cqh - var(--forest-h))*.4 + var(--forest-h)*.325);
-  height:calc(var(--forest-h)*.255);width:auto;max-width:none;transform:translateX(-50%);
-  clip-path:polygon(0 0,73% 0,70% 38%,64% 73%,54% 100%,0 100%);
-  visibility:hidden;opacity:0;pointer-events:none;filter:brightness(1.36) contrast(1.10) saturate(1.17)}
+  top:calc(var(--menu-base-on-photo) - var(--menu-portrait-h)*var(--menu-girl-overlap) - var(--girl-source-h)*.57);
+  height:var(--girl-source-h);width:auto;max-width:none;transform:translateX(-50%);
+  clip-path:polygon(0 0,73% 0,70% 36%,67% 56%,0 56%);
+  -webkit-mask-image:linear-gradient(#000 40%,transparent 56%);mask-image:linear-gradient(#000 40%,transparent 56%);
+  visibility:hidden;opacity:0;pointer-events:none;filter:brightness(1.24) contrast(1.09) saturate(1.13)}
 #opening.bolt #openingTreeGhost{visibility:visible;opacity:.94}
 #opening .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,9,10,.55),rgba(3,9,10,.14) 38%,rgba(3,9,10,.88) 90%)}
-#openingCast{position:absolute;left:0;right:0;bottom:25%;height:31%;pointer-events:none;z-index:3}
-#opening .menu-death{position:absolute;left:50%;bottom:var(--death-foot,0%);height:var(--death-size,100%);width:auto;
-  max-width:none;transform:translateX(-50%);opacity:0;visibility:hidden;
-  filter:brightness(1.17) contrast(1.2) saturate(.69) drop-shadow(0 9px 12px #000a)}
-#opening.bolt #openingCast .charImg,#opening.bolt #openingCast .variantImg{visibility:hidden}
-#opening.bolt #openingCast .menu-death{visibility:visible;opacity:1}
+#openingCast{position:absolute;left:50%;width:min(98%,1000px);bottom:calc(100% - var(--menu-base));height:var(--menu-portrait-h);transform:translateX(-50%);pointer-events:none;z-index:3;
+  visibility:hidden;-webkit-mask-image:linear-gradient(#000 64%,transparent 78%);mask-image:linear-gradient(#000 64%,transparent 78%)}
+#openingCast[data-ready]{visibility:visible}
+#openingCast .menu-person{position:absolute;left:var(--seat);top:0;width:0;height:100%}
+#openingCast .menu-portrait{position:absolute;left:0;top:18%;width:auto;height:var(--portrait-scale,100%);max-width:none;object-fit:contain;
+  transform:translate(var(--eye-x),var(--eye-y));filter:brightness(.94) saturate(.92) drop-shadow(0 8px 9px #0008)}
+#openingCast .menu-death{visibility:hidden;opacity:0;
+  filter:brightness(1.07) contrast(1.13) saturate(.78) drop-shadow(0 8px 9px #0008)}
+#opening.bolt #openingCast[data-ready] .menu-living{visibility:hidden;opacity:0}
+#opening.bolt #openingCast[data-ready] .menu-death{visibility:visible;opacity:1}
 #openingLightning{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;
   background:radial-gradient(ellipse at 56% 30%,#d7eaff 0%,#a4b9cd 37%,#647c94 81%);mix-blend-mode:screen}
 #opening.bolt #openingLightning{animation:menuBolt 330ms ease-out both}
@@ -244,14 +250,14 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 @media(max-height:420px){#safetyGate h2{margin-top:17px}#safetyGate .curse-title{font-size:clamp(33px,10vw,56px)}}
 
 @media(max-height:640px){
-  #openingCast{bottom:30%;height:24%}
+  #opening{--menu-base:70%;--menu-base-on-photo:68.518519cqh;--menu-portrait-h:min(30vh,175px)}
   h1.title{font-size:clamp(40px,9vw,64px)}
   .menuBtns{gap:10px;margin-bottom:0}
   #startBtn{min-height:50px;font-size:18px}
   #openingSettingsBtn{min-height:46px;font-size:16px}
 }
 @media(max-width:640px){
-  #openingCast{bottom:27.5%;height:27.5%}
+  #opening{--menu-base:75%;--menu-base-on-photo:73.148148cqh;--menu-girl-overlap:.87;--menu-portrait-h:clamp(108px,36vw,184px)}
   .menuBtns{width:min(320px,82vw);margin-bottom:3vh}
   #startBtn{min-height:58px;font-size:19px}
   #openingSettingsBtn{min-height:52px}
@@ -447,7 +453,6 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 .actor.rig .figWrap img{filter:none}
 .rig .variantImg{transition:opacity 45ms linear}
 .rig[data-mouth="1"] .m1,.rig[data-mouth="2"] .m2,.rig[data-mood="angry"] .angry,.rig[data-mood="fear"] .fear{opacity:1}
-#openingCast .rig{max-height:34vw}
 #castLayer.cast-hidden{visibility:hidden;transform:none;transition:none}
 #cameraCloseup .camera-lcd{object-fit:contain;background:black}
 #cameraCloseup:not([hidden]){background:#03090cc9}
@@ -459,7 +464,6 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 #stage #cameraCloseup{z-index:11;inset:0 0 20%;background:#03090cfa}
 #stage #cameraCloseup .camera-lcd{object-fit:contain}
 #stage #cameraCloseup .camera-body{width:min(100%,95vh,880px);margin:0}
-#openingCast .rig{max-height:32vw}
 #castLayer .rig{max-height:var(--castMax,75vw)}
 #stage #castLayer{transition:opacity .2s ease;transform:none}
 #stage #castLayer.cast-hidden,#stage #castLayer.portrait-loading{visibility:hidden}
@@ -1777,20 +1781,37 @@ function thunder(){
 
 /* ================= wiring ================= */
 function openingCast(){
-  var wrap=$("#openingCast"),bounds={wu:[31,944,945],tong:[138,950,950],lin:[126,950,950],zhe:[58,950,950],you:[26,907,907]};
-  [["wu",11],["tong",30.5],["lin",50],["zhe",69.5],["you",89]].forEach(function(a,i){
-    var key=a[0],living=faceState(key,"clean"),d=makeActor(key,a[1],88,"walk",0.5+i*0.16,"clean");
-    d.style.zIndex=String(20-Math.abs(i-2)*2);
-    var g=bounds[key],height=figSpan(living)*g[2]/(g[1]-g[0]);
-    var dead=new Image();
-    dead.className="menu-death";dead.alt="";
-    dead.setAttribute("aria-hidden","true");
-    dead.style.setProperty("--death-size",(height*100).toFixed(2)+"%");
-    dead.style.setProperty("--death-foot",((1-living.fig[1])-height*(1-g[1]/g[2]))*100+"%");
-    dead.src="./assets/menu-death-"+key+".webp";
-    d.querySelector(".figWrap").appendChild(dead);
-    wrap.appendChild(d);
+  var wrap=$("#openingCast");
+  // Each pair is registered to the same eye midpoint, not the image edges.
+  // The original sprites have different transparent margins and head angles.
+  var positions=[
+    ["wu",11,[53.189,15.160,100],[65.009,18.865,87.44]],
+    ["tong",30.5,[53.318,15.149,100],[53.598,29.770,85.72]],
+    ["lin",50,[54.321,15.859,100],[55.439,28.341,90.22]],
+    ["zhe",69.5,[52.583,17.598,100],[43.737,25.765,91.53]],
+    ["you",89,[53.873,16.323,100],[43.876,18.580,76.11]]
+  ],pending=[];
+  positions.forEach(function(row,i){
+    var key=row[0],cell=document.createElement("div");
+    cell.className="menu-person";cell.dataset.who=key;
+    cell.style.setProperty("--seat",row[1]+"%");
+    cell.style.zIndex=String(10-Math.abs(i-2));
+    for(var variant=0;variant<2;variant++){
+      var image=document.createElement("img"),point=row[variant+2];
+      image.className="menu-portrait "+(variant?"menu-death":"menu-living charImg");
+      image.alt=variant?"":FACES[key].name;
+      if(variant)image.setAttribute("aria-hidden","true");
+      image.style.setProperty("--eye-x",-point[0]+"%");image.style.setProperty("--eye-y",-point[1]+"%");
+      image.style.setProperty("--portrait-scale",point[2]+"%");
+      if(!variant)pending.push(new Promise(function(resolve){
+        image.addEventListener("load",resolve,{once:true});image.addEventListener("error",resolve,{once:true});
+      }));
+      image.src="./assets/"+(variant?("menu-death-"+key):(key+"-base"))+".webp";
+      cell.appendChild(image);
+    }
+    wrap.appendChild(cell);
   });
+  Promise.all(pending).then(function(){wrap.dataset.ready="1";});
 }
 $("#startBtn").addEventListener("click",function(){
   if(!menuAdmitted||started)return;
@@ -2674,7 +2695,7 @@ function menuBolt(){
   menuBoltTimer=null;
   if(!menuAdmitted||started||document.hidden)return;
   var op=$("#opening"),art=op.querySelectorAll("#openingCast .menu-death"),girl=$("#openingTreeGhost");
-  if(scareOn&&!REDUCED&&!document.querySelector(".overlay.on")&&art.length===5&&girl.complete&&girl.naturalWidth&&Array.from(art).every(function(im){return im.complete&&im.naturalWidth;})){
+  if(scareOn&&!REDUCED&&!document.querySelector(".overlay.on")&&art.length===5&&op.querySelector("#openingCast").hasAttribute("data-ready")&&girl.complete&&girl.naturalWidth&&Array.from(art).every(function(im){return im.complete&&im.naturalWidth;})){
     clearTimeout(menuBoltEnd);
     op.classList.add("bolt");
     menuBoltEnd=setTimeout(function(){op.classList.remove("bolt")},760);
