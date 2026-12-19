@@ -18,3 +18,9 @@ Original procedural wood-door knocks created for this game.
 
 sfx-paper-bridge-laugh-hit.mp3
 Shortened entrance of the game's existing paper-effigy laugh, preserving the original performance.
+
+sfx-girl-follow-distant-laugh.mp3 and sfx-girl-follow-far-cry.mp3
+Spatial edits of the game's existing behind-the-back laugh and short hospital cry.
+
+sfx-girl-bridge-reveal.mp3 and sfx-girl-bridge-pull.mp3
+New mixes using the game's existing cry, paper, wood and water clips.
