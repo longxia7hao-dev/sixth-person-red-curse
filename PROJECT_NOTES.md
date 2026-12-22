@@ -2,17 +2,18 @@
 
 ## 目前狀態
 
-- 正式網站：v56，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`37d18806481e1c58fc15ddb5eb2c357491e52140`，2026-12-22（臺北時間）部署及線上驗證成功。
+- 正式網站：v57，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`9957d6a5631658b8d506dc5bc2249586a77eff83`，2026-12-22（臺北時間）部署及線上驗證成功。
 - v53（v52 補錄整合）：`fix/v52-story-continuity` 已快轉合併至 main 並推送。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
 - 16 個新錄音均已整合，對應 22 處台詞。recordingCue 保留作為舊存檔定位識別，已連接 voiceFile 並解除 silent。既有正確錄音、圖像、其他劇情與演出保留。
 - storyRevision 18：保存 v51 原始條件及新舊索引對照；依有效台詞索引映射，未把有條件台詞當固定索引；歷史遷移先完成後再進 v52 遷移。舊檔已在減霧場景或其後則保留當時霧值，不回溯重扣；新進場由旗標決定。既有結局圖鑑及手動槽不清除。
-- 快取版本：index.html game-version v56，camphor.js?v=53；puzzle.js、puzzle.css 未改。
+- 快取版本：index.html game-version v57，camphor.js?v=53；puzzle.js、puzzle.css 未改。
 - 尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
 
 ## 變更日誌
 
-### 2026-12-22｜v57（待上線）
+### 2026-12-22｜v57
+- [正式部署](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51078739917) 成功。首頁及指定音檔 HTTP 200 且位元一致，Chromium／WebKit 實際公開站同意後播放及開始故事停止均通過。
 - 同意進入主目錄時播放一次使用者提供的「FX-SCREAM-怨念尖嘯版.wav」，完整保留 9.89 秒原音，轉成 MP3 並統一降低 2 dB 預留峰值空間；原 WAV SHA-256 1999a3115c5074e68dd4586ded67860265d0187ecd274db01d38163689af0753。尖嘯期間壓低配樂與雨聲，結尾約 2 秒漸恢復；遵守配樂及驚嚇開關，開始故事則停止。原 v57 混音候選未發布、不納入正式版。
 
 ### 2026-12-22｜v56
