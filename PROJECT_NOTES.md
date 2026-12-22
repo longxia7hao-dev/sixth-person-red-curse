@@ -2,8 +2,8 @@
 
 ## 目前狀態
 
-- 正式網站：v51，GitHub main 基準：`74f2e17497e5d28ff97446aef1da205ae66968fe`。
-- v53（v52 補錄整合）：本機分支 `fix/v52-story-continuity`，先不推送、不部署。
+- 正式網站：v53，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`d105037cda5d83bf59bd436e18478cdb743a4287`，2026-12-22（臺北時間）部署及線上驗證成功。
+- v53（v52 補錄整合）：`fix/v52-story-continuity` 已快轉合併至 main 並推送。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
 - 16 個新錄音均已整合，對應 22 處台詞。recordingCue 保留作為舊存檔定位識別，已連接 voiceFile 並解除 silent。既有正確錄音、圖像、其他劇情與演出保留。
 - storyRevision 18：保存 v51 原始條件及新舊索引對照；依有效台詞索引映射，未把有條件台詞當固定索引；歷史遷移先完成後再進 v52 遷移。舊檔已在減霧場景或其後則保留當時霧值，不回溯重扣；新進場由旗標決定。既有結局圖鑑及手動槽不清除。
@@ -16,7 +16,8 @@
 - 依「補錄_V52共16檔.zip」的原始 16 段 WAV（SHA-256：87199bf57a4843fbf67a4c9072b3ca7efd3dc5d8c6f3dca85515d48c9290e410），轉成 16 個 -v53.mp3；旁白以 1.12 倍保留音高、正規化音量，其他角色保留原速度。
 - 22 個劇情位置的字幕及條件保持逐字不變；fork／s11 舊反應存檔可自動接上錄音。storyRevision 維持 18（索引未變）。
 - WebKit 360×640、Chromium 390×844，16 個音檔均實際解碼播放至結束，22 個播放位置、重播、scatter 自動接續、v52 與 v51 反應存檔恢復通過；兩引擎兩尺寸共 108 條結局回歸均通過，console 無錯誤。音檔語意與實機聽感未逐字人工試聽。
-- 本機新分支提交，不推送、不更新正式站。
+- 先完成本機新分支提交，經驗收確認後於 2026-12-22 快轉合併至 main 並更新正式站。
+- 正式 GitHub Pages 部署成功（[部署紀錄](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51064862151)）；由原網址核對 v53 首頁、camphor.js 與 16 個新音檔，18 個檔案皆 HTTP 200 且與本機驗收版逐位元相同。WebKit 與 Chromium 375×812 各從正式網址下載及解碼 16/16 音檔、跑完真相、平安與 scatter 三條完整路線，console 及頁面錯誤均為 0。
 
 
 ### 2026-12-22｜v52
