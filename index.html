@@ -774,6 +774,10 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 <style>
 #photoFrame.still-photo.trail-print #photoBg,#cameraCloseup .camera-lcd[src$="trailhead-group-1998.webp"]{filter:url(#filmShadows)}
 #stage.forest-view #bg{animation:none!important;transform:none!important;transition:none;filter:brightness(1.25)}
+/* Final ward shot: push into the eyes and smile, then hold, never pan back. */
+#stage[data-story-bg="wardAnswerSmile"] #bg{transform-origin:50% 35%;animation:wardSmilePush 6.4s ease-in-out 1 both}
+@keyframes wardSmilePush{from{transform:scale(1.03)}to{transform:scale(1.34)}}
+@media(prefers-reduced-motion:reduce){#stage[data-story-bg="wardAnswerSmile"] #bg{animation:none!important;transform:none!important}}
 /* Keep both arms of this fork visible on tall phones without stretching the art. */
 @media(max-aspect-ratio:3/5){#stage[data-story-bg="p78"] #bg{inset:0;background-size:100% auto;background-repeat:no-repeat;background-position:center top!important;background-color:#07100b;mask-image:linear-gradient(to bottom,#000 0, #000 calc(151vw - 120px),transparent 151vw)}}
 #photoZoomView.trail-print img{width:360%;filter:url(#filmShadows)}
@@ -1686,7 +1690,7 @@ function showLine(){autoBeat=false;autoLine++;autoCues=0;autoReset();storyButton
   if(line.opt.evidence==="photoBack"&&tornPhoto.locked())line=L("旁白","阿澈想起信封裡散落的相紙，還有日記裡那對母女。",{bg:"p104",silent:true});
   currentLine=line;
   const cueOpt=line.opt;
-  autoFloor=performance.now()+Math.max(cueOpt.bg==="ribbonTrail"?500:0,cueOpt.scare?3300:0,cueOpt.haunt?cueOpt.haunt.delay+600||0:0,cueOpt.groupPrint||cueOpt.develop?3600:0,cueOpt.sixBeat?1600:0);
+  autoFloor=performance.now()+Math.max(cueOpt.bg==="ribbonTrail"?500:0,cueOpt.bg==="wardAnswerSmile"&&!REDUCED?6400:0,cueOpt.scare?3300:0,cueOpt.haunt?cueOpt.haunt.delay+600||0:0,cueOpt.groupPrint||cueOpt.develop?3600:0,cueOpt.sixBeat?1600:0);
   if(fast&&!jumping&&!seenLines.has(readKey(true)))fast=false;
   const print=$("#groupPrint");
   print.hidden=!line.opt.groupPrint;
