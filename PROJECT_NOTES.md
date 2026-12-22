@@ -2,6 +2,8 @@
 
 ## 目前狀態
 
+- 本機 v60 待發布：登山口石階岔路三句改為既有 p78 左右分岔構圖，從第一句「石階分成兩條」起保持到選項；台詞及音檔不變。
+
 - 正式網站：v59，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`c27b92f023dd7b38dcd2fbc301eaba1047cb4c45`，2026-12-22（臺北時間）部署及線上驗證成功。
 - v53（v52 補錄整合）：`fix/v52-story-continuity` 已快轉合併至 main 並推送。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
@@ -11,6 +13,9 @@
 - 尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
 
 ## 變更日誌
+
+### 2026-12-22｜v60（本機待發布）
+- s01 岔路背景改 p78，左側石階、右側濕路與燈光，中央樹幹紅絲帶。三句獨立指定背景，舊存檔直接恢復該句也正確。原有台詞、語音、選項與結局邏輯不動。
 
 ### 2026-12-22｜v59
 - [正式部署](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51097646639) 成功；首頁與三段新 MP3 HTTP 200、位元一致。WebKit／Chromium 手機實際正式站載入、播放三句錄音皆通過；自動閃現 500–503 ms、手動保留原設定，console 零錯誤。
