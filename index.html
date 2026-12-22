@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="game-version" content="v56">
+<meta name="game-version" content="v57">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -3611,7 +3611,8 @@ document.addEventListener("touchend",unlockMenuAudio,{capture:true,passive:true}
 document.addEventListener("keydown",unlockMenuAudio,{capture:true,passive:true});
 
 var menuWeather=(function(){
-  var ctx=null,bus=null,rain=null,lament=null,pending=false,lamentPending=false,rev=0;
+  var ctx=null,bus=null,bedDuck=null,rain=null,lament=null,pending=false,lamentPending=false,rev=0;
+  var valleyCry=null,valleyGain=null,valleyPlayed=false;
   var cache={},currentThunder=null,thunderGain=null,slot=0;
   var opening=$("#opening");
   function load(name){
@@ -3623,10 +3624,32 @@ var menuWeather=(function(){
   function wire(){
     if(!AC)buildAudio();
     if(ctx===AC)return;
-    ctx=AC;bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination);
+    ctx=AC;bus=ctx.createGain();bus.gain.value=0;bedDuck=ctx.createGain();bus.connect(bedDuck);bedDuck.connect(ctx.destination);
     ctx.addEventListener("statechange",function(){if(ctx.state==="running")play();});
   }
   function canPlay(){return soundOn&&menuAdmitted&&!started&&!document.hidden&&ctx&&ctx.state==="running";}
+  function stopValleyCry(){
+    if(valleyCry){try{valleyCry.stop()}catch(_){}valleyCry=null;valleyGain=null}
+    delete opening.dataset.valleyCryPlaying;
+    if(bedDuck&&ctx){var a=ctx.currentTime;bedDuck.gain.cancelScheduledValues(a);bedDuck.gain.setTargetAtTime(1,a,.06)}
+  }
+  function cry(){
+    if(valleyPlayed||!soundOn||!scareOn||scareVol===0||!menuAdmitted||started)return;
+    valleyPlayed=true;var k=rev;
+    try{
+      wire();
+      var audioReady=ctx.state==="running"?Promise.resolve():ctx.resume();
+      Promise.all([audioReady,load("menu-valley-scream-v57")]).then(function(v){
+        if(k!==rev||!canPlay()||!scareOn||scareVol===0)return;
+        var a=ctx.currentTime,src=ctx.createBufferSource(),g=ctx.createGain();
+        src.buffer=v[1];g.gain.value=.92*scareVol;src.connect(g);g.connect(ctx.destination);
+        bedDuck.gain.cancelScheduledValues(a);bedDuck.gain.setValueAtTime(.16,a);bedDuck.gain.setValueAtTime(.16,a+Math.max(.1,src.buffer.duration-2));bedDuck.gain.linearRampToValueAtTime(1,a+src.buffer.duration);
+        valleyCry=src;valleyGain=g;opening.dataset.valleyCryPlaying="true";opening.dataset.valleyCryCount="1";
+        src.onended=function(){if(valleyCry===src){valleyCry=null;valleyGain=null;delete opening.dataset.valleyCryPlaying}};
+        src.start(a);
+      }).catch(function(){});
+    }catch(_){}
+  }
   function strike(){
     if(!canPlay()||!rain||!scareOn||scareVol===0)return;
     var k=rev,name="menu-thunder-"+(slot%2+1);
@@ -3678,7 +3701,7 @@ var menuWeather=(function(){
     }catch(e){}
   }
   function stop(fadeMs){
-    rev++;pending=false;lamentPending=false;delete opening.dataset.rainPlaying;delete opening.dataset.lamentPlaying;
+    rev++;pending=false;lamentPending=false;stopValleyCry();delete opening.dataset.rainPlaying;delete opening.dataset.lamentPlaying;
     var r=rain,m=lament,q=currentThunder,b=bus,dt=(fadeMs||0)/1000;rain=null;lament=null;currentThunder=null;
     if(ctx&&b){
       var at=ctx.currentTime;
@@ -3690,7 +3713,7 @@ var menuWeather=(function(){
     if(document.hidden){stopMenuBolt(true);stop(140);return;}
     if(menuAdmitted&&!started){scheduleMenuBolt(4100);request();}
   });
-  return {setAmbient:function(){if(bus&&(rain||lament)&&ctx)bus.gain.setTargetAtTime(.765*ambientVol,ctx.currentTime,.12)},setThunderVolume:function(){if(thunderGain&&ctx)thunderGain.gain.setTargetAtTime(.49*scareVol,ctx.currentTime,.04)},stopThunder:function(){if(currentThunder){try{currentThunder.stop()}catch(_){}currentThunder=null;thunderGain=null;}},request:request,stop:stop,strike:strike};
+  return {setAmbient:function(){if(bus&&(rain||lament)&&ctx)bus.gain.setTargetAtTime(.765*ambientVol,ctx.currentTime,.12)},setThunderVolume:function(){if(thunderGain&&ctx)thunderGain.gain.setTargetAtTime(.49*scareVol,ctx.currentTime,.04);if(valleyGain&&ctx)valleyGain.gain.setTargetAtTime(.92*scareVol,ctx.currentTime,.04)},stopThunder:function(){stopValleyCry();if(currentThunder){try{currentThunder.stop()}catch(_){}currentThunder=null;thunderGain=null;}},request:request,stop:stop,strike:strike,cry:cry};
 })();
 
 /* init */
@@ -3746,7 +3769,7 @@ setFog(35);
 openingCast();
 $("#enterMenuBtn").addEventListener("click",function(){
   if(menuAdmitted)return;
-  menuAdmitted=true;menuAdmittedAt=performance.now();userInteracted=true;menuWeather.request();
+  menuAdmitted=true;menuAdmittedAt=performance.now();userInteracted=true;menuWeather.request();menuWeather.cry();
   $("#safetyGate").hidden=true;$("#opening").hidden=false;
   syncContinue();($("#continueBtn").hidden?$("#startBtn"):$("#continueBtn")).focus({preventScroll:true});
   scheduleMenuBolt(3500);

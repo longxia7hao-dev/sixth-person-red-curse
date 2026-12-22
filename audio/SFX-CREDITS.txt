@@ -27,3 +27,6 @@ New mixes using the game's existing cry, paper, wood and water clips.
 
 menu-lament-loop.mp3
 Original procedural D-minor lament, bowed strings and sparse piano-like tones, created for this game.
+
+menu-valley-scream-v57.mp3
+User-supplied original FX-SCREAM-怨念尖嘯版.wav, encoded for browser playback with modest peak headroom, no added effects.

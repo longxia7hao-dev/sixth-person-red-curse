@@ -12,6 +12,9 @@
 
 ## 變更日誌
 
+### 2026-12-22｜v57（待上線）
+- 同意進入主目錄時播放一次使用者提供的「FX-SCREAM-怨念尖嘯版.wav」，完整保留 9.89 秒原音，轉成 MP3 並統一降低 2 dB 預留峰值空間；原 WAV SHA-256 1999a3115c5074e68dd4586ded67860265d0187ecd274db01d38163689af0753。尖嘯期間壓低配樂與雨聲，結尾約 2 秒漸恢復；遵守配樂及驚嚇開關，開始故事則停止。原 v57 混音候選未發布、不納入正式版。
+
 ### 2026-12-22｜v56
 - [正式部署](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51075486959) 成功；無參數公開網址首頁、新配樂、縮瞳圖皆 HTTP 200 且與本機逐位元相同。WebKit/Chromium 1280×720 實際 HUD 操作、音樂啟停皆通過，console 無錯誤。音樂實際主觀聽感仍待使用者試聽。
 - 舞台超寬根因：foglayer 寬 160% 且 fogWipe 左右超出 20% 並動畫位移，舊 1280px 舞台測得 scrollWidth 1703～1756px。新增等大小 clip 特效層，把 HUD 與特效隔離，stage 亦使用 overflow:clip。
