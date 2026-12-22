@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="game-version" content="v41">
+<meta name="game-version" content="v42">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -143,11 +143,11 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #dialogueZone{position:absolute;left:0;right:0;bottom:0;z-index:12;background:linear-gradient(180deg,transparent,rgba(3,9,10,.5) 24%,rgba(3,9,10,.9) 58%,rgba(2,7,8,.96));padding:44px 18px calc(12px + var(--bottom-pad));display:flex;flex-direction:column;pointer-events:none}
 #dialogueZone>*{pointer-events:auto}
 
-#speakerRow{display:flex;align-items:center;gap:10px;margin-bottom:7px;min-height:26px}
+#speakerRow{display:flex;align-items:center;justify-content:flex-start;text-align:left;direction:ltr;gap:10px;margin-bottom:7px;min-height:26px}
 #speaker{font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif;font-weight:700;font-size:16px;letter-spacing:.18em;color:var(--amber-soft)}
-#speaker:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-right:9px;box-shadow:0 0 10px var(--amber);vertical-align:2px}
+#speaker:after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-left:9px;box-shadow:0 0 10px var(--amber);vertical-align:2px}
 #speaker.whisperName{color:#9fc4c2}
-#speaker.whisperName:before{background:var(--red);box-shadow:0 0 10px var(--red)}
+#speaker.whisperName:after{background:var(--red);box-shadow:0 0 10px var(--red)}
 #placeChip{margin-left:auto;font-size:11px;letter-spacing:.18em;color:var(--ink-dim)}
 #text{font-size:clamp(17px,2.6vw,20px);font-weight:600;line-height:1.8;letter-spacing:.04em;min-height:3.4em;max-width:860px;cursor:pointer;color:#f2cf7e;text-shadow:2px 0 rgba(176,64,47,.5),-2px 0 rgba(90,180,190,.42),0 2px 12px rgba(0,0,0,.95),0 0 26px rgba(0,0,0,.8)}
 #gloss{font-size:13px;line-height:1.7;letter-spacing:.05em;color:rgba(236,227,208,.72);margin-top:2px;min-height:1.7em;opacity:0;transition:opacity .5s;text-shadow:0 1px 8px #000}
@@ -718,9 +718,6 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 #text,#gloss{width:100%;text-align:left;direction:ltr;writing-mode:horizontal-tb;text-wrap:wrap;overflow-wrap:anywhere}
 #text .typedRow{display:block}
 #text .caret{position:absolute;transform:translateY(.4em)}
-@media (max-width:640px){
-  #speakerRow{justify-content:center}
-}
 </style></head>
 <body>
 
