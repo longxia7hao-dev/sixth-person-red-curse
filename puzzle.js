@@ -24,6 +24,7 @@ const tornPhoto=(()=>{
  <button id="putAway">先收起來</button>`;
  document.body.append(modal);
  const get=id=>modal.querySelector("#"+id);
+ const saveProgress=()=>{if(typeof autoPersist==="function")autoPersist()};
  const edges=["平直紙邊","上端缺口","中段雙折","下端斜口","上段雙折","腰部深口","下段雙折","平直紙邊"];
  const positions=[[.18],[.44,.55],[.84],[.23,.32],[.61],[.72,.82]];
  let paper,paths,selected=-1,drag,after,tiles;
@@ -101,6 +102,7 @@ const tornPhoto=(()=>{
    if(!state.scraps.done){state.scraps.done=true;blip(660,.14,.06)}
    reveal();
   }else draw();
+  saveProgress();
  }
  function cancel(){
   if(!drag)return;
@@ -149,7 +151,7 @@ const tornPhoto=(()=>{
  });
  modal.oncancel=e=>{e.preventDefault();close()};
  function close(){
-  leaveRoom();cancel();modal.close();const cb=after;after=null;if(cb)cb();
+  leaveRoom();cancel();modal.close();const cb=after;after=null;if(cb)cb();if(typeof autoPersist==="function")autoPersist();
  }
  const away=get("putAway");
  away.onclick=close;
@@ -164,7 +166,7 @@ const tornPhoto=(()=>{
   if(Math.hypot(t.clientX-from.clientX,t.clientY-from.clientY)<12&&
      document.elementFromPoint(t.clientX,t.clientY)===away)away.click();
  },{passive:false});
- get("mix").onclick=()=>{cancel();state.scraps.order=shuffled();selected=-1;draw("七片已重新打散。")};
+ get("mix").onclick=()=>{cancel();state.scraps.order=shuffled();selected=-1;draw("七片已重新打散。");saveProgress()};
  get("takeBack").onclick=()=>{if(selected>=0&&selected<7){const i=selected;move(state.scraps.order.indexOf(null,7));tiles[i].focus()}};
  const spots=[[.36,.72],[.88,.69],[.56,.90],[.79,.29]];
  const room=get("room"),windowFace=get("pane");
@@ -172,7 +174,7 @@ const tornPhoto=(()=>{
  const spent=new Set();
  function windowScare(){
   const record=state.scraps,key="hut-pane-"+state.hutRun,token=visit;
-  record.window=3;
+  record.window=3;saveProgress();
   if(spent.has(key))return;
   try{if(localStorage.getItem(key))return;localStorage.setItem(key,"1")}catch{}
   spent.add(key);
@@ -204,11 +206,12 @@ const tornPhoto=(()=>{
    if(s.window===0)s.window=1;
    else if(s.window===2)windowScare();
   }else if(s.window===1)s.window=2;
+  saveProgress();
  }
  function collect(){
   const s=state.scraps;
   if(lit<0||lit>2||s.found.includes(lit))return;
-  s.found.push(lit);blip(510,.07,.04);
+  s.found.push(lit);saveProgress();blip(510,.07,.04);
   room.querySelectorAll(".paperBit")[lit].hidden=true;
   get("collect").disabled=true;get("total").textContent=(4+s.found.length)+" / 7";
   get("found").textContent="收進信封，共 "+(4+s.found.length)+" 片。";
@@ -273,7 +276,8 @@ const tornPhoto=(()=>{
   state.scraps??={found:[],window:0,order:shuffled(),done:false,legacy:!cb};
   get("tearTitle").textContent="木屋舊合照";get("offer").hidden=false;get("whole").hidden=get("tabletop").hidden=true;
   get("putAway").textContent="先收起來";modal.showModal();
-  if(state.scraps.done)reveal();else if(!cb)get("assemble").click();else get("assemble").focus();
+  saveProgress();
+  if(state.scraps.done)reveal();else if(!cb||state.scraps.found.length)get("assemble").click();else get("assemble").focus();
  }
  $("#clueList").addEventListener("click",e=>{if(e.target.id==="openScraps")open()});
  return {open,locked:()=>state.scraps&&!state.scraps.done&&!state.scraps.legacy};

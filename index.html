@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="game-version" content="v42">
+<meta name="game-version" content="v43">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -91,7 +91,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #sixth{position:absolute;bottom:0;animation:none;z-index:4;opacity:0;transition:left 4.2s ease,opacity .55s ease,filter .55s ease,transform .95s cubic-bezier(.3,.7,.3,1);pointer-events:none;filter:blur(3px)}
 #sixth.bowed{--bowRot:6.5deg;--bowY:2.4%}
 #sixth.liftSnap{transition:left 4.2s ease,opacity 2.6s ease,filter 2.6s ease,transform .13s ease-in}
-#stage.sixth-near .foglayer{opacity:calc(var(--fogO) + .2)}
+#stage.sixth-near .foglayer{opacity:var(--fogO)}
 #stage.sixth-near .lanternGlow{animation-duration:.45s}
 #ribbon{position:absolute;bottom:3%;width:120px;aspect-ratio:4/3;z-index:6;opacity:0;transform:translateX(-50%) rotate(-4deg);transition:opacity 1.6s ease;pointer-events:none;background:url(./assets/ea012051b6eb597fa1845a.webp) center/cover;border-radius:8px;-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 98%);filter:brightness(1.05) saturate(1.15)}
 #ribbon.on{opacity:.96}
@@ -391,7 +391,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 #stage[data-story-bg="girlBridgeAttackClose"] #bg,#stage[data-story-bg="girlBridgeTogether"] #bg{filter:brightness(.97) contrast(1.09) saturate(.88)}
 #stage.blackout.focus #bg,#stage.blackout.focus #castLayer{filter:brightness(.25)}
 #stage.focus #bgTint{background:linear-gradient(180deg,rgba(2,7,8,.42),rgba(2,7,8,.04) 34%,rgba(2,7,8,.08) 58%,rgba(1,5,6,.78) 97%)}
-#stage.focus .foglayer{opacity:calc(var(--fogO)*.3)}
+#stage.focus .foglayer{opacity:var(--fogO)}
 #stage.prop-focus #bg{animation:propDrift 9s ease-in-out infinite alternate}
 /* coarse-salt close-up: a few grains keep spilling from the pouch */
 #saltFall{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .8s ease;overflow:hidden}
@@ -718,6 +718,17 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 #text,#gloss{width:100%;text-align:left;direction:ltr;writing-mode:horizontal-tb;text-wrap:wrap;overflow-wrap:anywhere}
 #text .typedRow{display:block}
 #text .caret{position:absolute;transform:translateY(.4em)}
+#stage[data-fog-detail] .foglayer{opacity:calc(var(--fogO)*.24)}
+#stage[data-fog-detail] #fogLabel:after{content:" · 近看"}
+#fogLabel{font-size:11px}
+@media(max-width:640px){#fogMeter{gap:3px;margin-left:0}#fogMeter>span:first-child,#fogTrack{display:none}#fogLabel{display:inline!important;font-size:10px}#stage[data-fog-detail] #fogLabel:after{content:""}}
+#continueBtn{width:100%;min-height:48px;border:1px solid var(--amber);border-radius:12px;background:rgba(49,36,16,.92);font-size:17px;color:#ffe9bd;font-weight:700;letter-spacing:.18em}
+#continueBtn[hidden]{display:none!important}
+#opening:has(#continueBtn:not([hidden])) .menuBtns{gap:7px;margin-bottom:1vh}
+#opening:has(#continueBtn:not([hidden])) #startBtn,#opening:has(#continueBtn:not([hidden])) #openingSettingsBtn{min-height:44px;padding:7px 12px;font-size:16px}
+#ambVol{min-width:45px;width:62px;max-width:100%;accent-color:var(--amber);min-height:36px}
+#settingsOverlay .setRow:has(#ambVol){gap:5px}
+#backlogList .bl.choiceLog{color:#e8ca85;border-left:2px solid var(--amber);padding-left:8px}
 </style></head>
 <body>
 
@@ -814,7 +825,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
       <div class="setRow"><span class="lab">配音</span><div class="seg"><button id="setVoiceOn" type="button">開</button><button id="setVoiceOff" type="button">關</button></div>
         </div>
       <div class="setRow"><span class="lab">配音音量</span><input id="setVol" type="range" min="0" max="100" value="90" style="flex:1;accent-color:var(--amber);min-height:36px" aria-label="設定配音音量"></div>
-      <div class="setRow ingameOnly"><span class="lab">配樂／環境音</span><div class="seg"><button id="setAmbOn" type="button">開</button><button id="setAmbOff" type="button">關</button></div>
+      <div class="setRow"><span class="lab">配樂／環境音</span><div class="seg"><button id="setAmbOn" type="button">開</button><button id="setAmbOff" type="button">關</button></div><input id="ambVol" type="range" min="0" max="100" value="100" aria-label="配樂與環境音音量">
         </div>
       <div class="setRow"><span class="lab">驚嚇效果</span><div class="seg"><button id="setScareOn" type="button">開</button><button id="setScareOff" type="button">關</button></div>
         </div>
@@ -870,6 +881,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
       <div class="subtitle"><span class="subtitle-name">「紅衣咒怨」</span><span class="subtitle-chapter">第一章</span></div>
       <div class="openSpacer"></div>
       <div class="menuBtns">
+        <button id="continueBtn" type="button" hidden>繼續遊戲</button>
         <button id="startBtn" type="button">開始遊戲</button>
         <button id="openingSettingsBtn" type="button">設定</button>
       </div>
@@ -1174,7 +1186,9 @@ function setFog(v){
   state.fog=Math.max(0,Math.min(100,Math.round(v)));
   $("#fogFill").style.width=state.fog+"%";
   $("#fogLabel").textContent=state.fog<30?"薄霧":state.fog<55?"濃霧":state.fog<78?"霧鎖":"不見五指";
-  document.documentElement.style.setProperty("--fogO",(0.28+state.fog/100*0.62).toFixed(2));
+  document.documentElement.style.setProperty("--fogO",(0.06+state.fog/100*.88).toFixed(3));
+  stage.dataset.fogLevel=state.fog<30?"thin":state.fog<55?"dense":state.fog<78?"locked":"blind";
+  if(typeof originalAudio!=="undefined")originalAudio.setFogMix(state.fog);
 }
 function warnFogOnLine(line){
   if(state.fog<75||state.fogWarned||!started||restoring)return;
@@ -1371,6 +1385,7 @@ function setBg(name,zoom){
   if(push)stage.style.setProperty("--push",push);
 
   currentBgName=name;
+  stage.toggleAttribute("data-fog-detail",!!ITEM_BG[name]||["ribbonTrail","trailhead","stone","ribbon","photo","paperBridgeWater"].includes(name));
   applyRain();
   stage.classList.toggle("salt-bg",name==="salt"||name==="saltYoung");
   stage.classList.toggle("bell-bg",name==="bell");
@@ -1538,20 +1553,23 @@ function setStory(on){
   storyButton.textContent=on?"Ⅱ 暫停自動":"▶ 自動播放";
   autoReset();
 }
+function storyGap(line){
+  const o=line?.opt||{};
+  return o.sixBeat||o.mimic||/paperTurn|zheReveal|bridgePaper|bridgeGirl|safeGirl|mosReveal/.test(o.scare||"")||line?.who==="小女孩"?1200:480;
+}
 function checkStory(){
   if(!autoStoryOn)return;
   if(document.hidden||fast||jumping||!started){setStory(false);return}
   const now=performance.now(),sc=SCENES[state.scene];
   if(!currentLine||awaitingChoice||pendingScene||typing||photoJob||countBeat!==null||restoring||
-     document.querySelector(".overlay.on,dialog[open]")||
-     (sc.ending&&state.lineIdx===storyLineSet.length-1)){
+     document.querySelector(".overlay.on,dialog[open]")){
     autoReset();return;
   }
-  if(!autoReady)autoReady=autoVoiced?now+480:now+Math.max(1800,Array.from(currentLine.text).length*205+750);
+  if(!autoReady)autoReady=autoVoiced?now+storyGap(currentLine):now+Math.max(1800,Array.from(currentLine.text).length*205+storyGap(currentLine));
   if(autoLoading||recordedVoice||voiceTimers.length||numberTake||autoCues||originalAudio.state().shots||
     now<forestUntil||now<autoFloor){
-    if(autoVoiced)autoReady=now+480;
-  }else if(now>=autoReady||(autoVoiced&&state.scene==="s02"&&state.lineIdx===12)){
+    if(autoVoiced)autoReady=now+storyGap(currentLine);
+  }else if(now>=autoReady){
     autoReady=0;advance(true);return;
   }
   autoTimer=setTimeout(checkStory,65);
@@ -1641,6 +1659,8 @@ function showLine(){autoBeat=false;autoLine++;autoCues=0;autoReset();storyButton
       originalAudio.duck(2.8,.06,.035);
     }
   }
+  if(/腳印|紅絲帶|看地板|赤腳印/.test(line.text)&&(/旁白/.test(line.who)||line.opt.bg))stage.setAttribute("data-fog-detail","");
+  else stage.toggleAttribute("data-fog-detail",!!ITEM_BG[currentBgName]||["ribbonTrail","trailhead","stone","ribbon","photo","paperBridgeWater"].includes(currentBgName));
   updateStageFocus(line,whisper);
   highlightSpeaker(line.who);expression(line);
   stage.removeAttribute("data-story-motion");
@@ -1696,6 +1716,7 @@ function showLine(){autoBeat=false;autoLine++;autoCues=0;autoReset();storyButton
   else speakLine(line);
   if(opt.timerVoice&&voiceOn&&voiceVol>0&&!fast&&!restoring&&AC)voiceBuffer(opt.timerVoice,AC,false).catch(()=>{});
   typeText(line.text);if(typing&&!voicedLine&&!fast&&!voiceTimers.length)perform(line,false);if(fast)runRead();
+  autoPersist();
 }
 function typeText(full){
   clearTimeout(typeTimer);typing=true;
@@ -1744,7 +1765,7 @@ function typeText(full){
   })();
 }
 function escapeHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
-function afterTyped(){if(!fast)seenLines.add(readKey());if(!voicedLine)quiet();
+function afterTyped(){if(!fast){seenLines.add(readKey());persistRead();}if(!voicedLine)quiet();
   if(currentLine&&currentLine.opt&&currentLine.opt.gloss)glossEl.classList.add("on");
   var sc=SCENES[state.scene];
   var last=state.lineIdx>=storyLineSet.length-1;
@@ -1775,7 +1796,7 @@ function advance(automatic){autoReset();
       if(epoch!==sceneEpoch||state.lineIdx!==12)return;
       if(document.querySelector(".overlay.on")){nextHint.classList.add("on");return}
       state.lineIdx++;showLine();
-    },850);
+    },1100);
     return;
   }
   if(state.lineIdx<storyLineSet.length-1){$("#sceneCard").classList.remove("show");state.lineIdx++;showLine()}
@@ -1813,14 +1834,15 @@ function renderChoices(sc){
   choiceOrder(sc).forEach(function(i,slot){
     var ch=sc.choices[i],b=document.createElement("button");
     b.type="button";b.className="choice locked";b.style.animationDelay=(slot*0.12)+"s";
-    b.dataset.choiceIndex=String(i);
-    setTimeout(function(){b.classList.remove("locked")},650);
+    b.dataset.choiceIndex=String(i);b.setAttribute("aria-disabled","true");
+    setTimeout(function(){b.classList.remove("locked");if(!b.disabled)b.removeAttribute("aria-disabled")},650);
     b.innerHTML='<span class="key">'+(slot+1)+'</span><span>'+escapeHtml(ch.label)+(ch.hint?'<span class="hint">'+escapeHtml(ch.hint)+"</span>":"")+"</span>";
     if(unavailable(ch)){b.disabled=true;b.innerHTML='<span class="key">'+(slot+1)+'</span><span>'+saltStatus()+'</span>'}
-    else b.addEventListener("click",function(){pick(ch,i)});
+    else b.addEventListener("click",function(){if(!b.classList.contains("locked"))pick(ch,i)});
     choicesEl.appendChild(b);
   });
   choicesEl.classList.add("on");
+  autoPersist();
   setTimeout(function(){var first=choicesEl.querySelector(".choice");if(first)first.focus({preventScroll:true})},680);
 }
 
@@ -1869,6 +1891,7 @@ function pick(ch,idx){
   stopVoice();
   blip(520,.09,.04);
   state.history.push({scene:(SCENES[state.scene].card||[])[1]||"",label:ch.label});
+  state.backlog.push({who:"選擇",text:ch.label,choice:true});
   if(ch.fog)setFog(state.fog+ch.fog);
   if(ch.flag==="deletedPhoto")delete state.photos[1];
   if(ch.flag)state.flags[ch.flag]=true;
@@ -1884,7 +1907,9 @@ function pick(ch,idx){
   var r=REACTIONS[state.scene]&&REACTIONS[state.scene][idx||0];
   if(ch.flag==="readOldNote"){
     choicesEl.classList.remove("on");fast=false;
+    pendingPuzzle={checkpoint:checkpoint,branches:branches.slice(0,-1),idx:idx};
     tornPhoto.open(function(){
+      pendingPuzzle=null;
       if(tornPhoto.locked()){
         r={...r,card:["避難山屋 · 舊信封","散開的相紙",""],lines:[
           ["旁白","相紙正面還看得出五個大人。阿澈把碎片夾好，稍後可以從物品欄再拿出來。",{bg:"p104",clue:"oldGroup",silent:true}],
@@ -1897,6 +1922,7 @@ function pick(ch,idx){
     if(toastEl.classList.contains("item-toast")){state.clues[choiceClue]=true;$("#clueCount").textContent=Object.keys(state.clues).length;}
     else addClue(choiceClue);
   }
+  autoPersist();
 }
 
 var unlockedEndings={};try{var ue=JSON.parse(localStorage.getItem("red-curse-endings-v2")||"{}");ENDING_ORDER.forEach(function(k){if(ue[k])unlockedEndings[k]=true})}catch(e){}
@@ -1911,6 +1937,7 @@ function renderGallery(){
   }).join("");
 }
 function showEnding(key){setStory(false);
+  clearAutoSave();persistRead();
   clearNotice();
   stage.classList.remove("falling");
   var bf=$("#blackoutFull");if(bf)bf.classList.remove("on");
@@ -2010,11 +2037,11 @@ function rainLoop(){
 window.addEventListener("resize",sizeRain);
 
 /* ================= audio (WebAudio, generated) ================= */
-var AC=null,master=null,soundOn=true;
+var AC=null,master=null,soundOn=true,ambientVol=1;
 /* Audio stems from the user's original demo, served locally with this build. */
 var originalAudio=(function(){
   var cache=Object.create(null),bg={music:null,amb:null},wanted={music:null,amb:null},rev={music:0,amb:0};
-  var enabled=false,last="s00",ctx=null,bed=null,hauntBus=null,shots=new Set(),peakCache=new WeakMap();
+  var enabled=false,last="s00",ctx=null,bed=null,hauntBus=null,voiceDuck=null,ambientBus=null,voiceActive=false,fogMix=1,shots=new Set(),peakCache=new WeakMap();
   // Accent only the authored jumps. Give the quiet bed a short head start,
   // then keep the decoded peak below clipping before the player's SFX slider.
   var accents={
@@ -2041,8 +2068,11 @@ var originalAudio=(function(){
   function wire(){
     if(!AC||!scareGain)ensureAudio();
     if(ctx===AC)return;
-    ctx=AC;bed=ctx.createGain();bed.gain.value=1;bed.connect(ctx.destination);
-    hauntBus=ctx.createGain();hauntBus.gain.value=scareVol;hauntBus.connect(bed);
+    ctx=AC;bed=ctx.createGain();bed.gain.value=1;
+    voiceDuck=ctx.createGain();voiceDuck.gain.value=voiceActive?.38:1;
+    ambientBus=ctx.createGain();ambientBus.gain.value=ambientVol*fogMix;
+    bed.connect(voiceDuck);voiceDuck.connect(ambientBus);ambientBus.connect(ctx.destination);
+    hauntBus=ctx.createGain();hauntBus.gain.value=scareVol;hauntBus.connect(ctx.destination);
   }
   function audioFile(name){
     wire();
@@ -2061,7 +2091,7 @@ var originalAudio=(function(){
     if(!AC||!master)return;
     var now=AC.currentTime;
     master.gain.cancelScheduledValues(now);
-    master.gain.setTargetAtTime(!enabled?0:(bg.amb ? .10 : .66),now,.25);
+    master.gain.setTargetAtTime(!enabled?0:(bg.amb ? .10 : .66)*ambientVol*fogMix*(voiceActive?.38:1),now,.25);
   }
   function select(key,name,vol,loop){
     if(wanted[key]===name)return;
@@ -2144,6 +2174,12 @@ var originalAudio=(function(){
     g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(mult,now+(attack||.22));
     g.setValueAtTime(mult,now+.48);g.linearRampToValueAtTime(1,now+secs);
   }
+  function mix(){
+    if(ambientBus&&ctx)ambientBus.gain.setTargetAtTime(ambientVol*fogMix,ctx.currentTime,.2);
+    baseline();
+  }
+  function setFogMix(v){fogMix=v<55?1:Math.max(.30,1-(v-55)*.0155);mix()}
+  function voice(on){voiceActive=!!on;if(voiceDuck&&ctx)voiceDuck.gain.setTargetAtTime(on?.38:1,ctx.currentTime,on?.065:.28);baseline()}
   function preload(){
     ["sfx-trail-howl","sfx-girl-bridge-reveal","sfx-girl-bridge-pull","sfx-girl-follow-distant-laugh","sfx-girl-follow-far-cry","sfx_camera_shutter","sfx-moshin-cackle","sfx-zhe-possession-scream","sfx-girl-ward-close-cry","sfx-ward-wet-steps","sfx-paper-bridge-laugh-hit","sfx-paper-bridge-laugh-tail","sfx-ama-fall-glass-impact","sfx-ward-window-impact","sfx-door-knocks-sharp","sfx-door-knocks-echo","sfx-door-knock-inside","sfx-paper-rustle","stinger-03-paper-effigy","sfx-temple-bell-far",
     "stinger-01-red-reveal","sfx-branch-snap","sfx-heartbeat-loud","sfx-fog-exhale"].forEach(function(x){
@@ -2151,8 +2187,8 @@ var originalAudio=(function(){
     });
   }
   return {enter:enter,set:set,one:one,duck:duck,preload:preload,stopShots:stopShots,stopCueLines:stopCueLines,
-    setHauntVolume:function(value){if(hauntBus)hauntBus.gain.value=value;},
-    state:function(){return {music:bg.music&&bg.music.name,amb:bg.amb&&bg.amb.name,shots:shots.size,enabled:enabled}}};
+    setHauntVolume:function(value){if(hauntBus)hauntBus.gain.value=value;},setFogMix:setFogMix,voice:voice,setAmbient:mix,
+    state:function(){return {music:bg.music&&bg.music.name,amb:bg.amb&&bg.amb.name,shots:shots.size,enabled:enabled,voiceActive:voiceActive,ambientVol:ambientVol,fogMix:fogMix}}};
 })();
 
 function noiseBuffer(sec){
@@ -2254,7 +2290,7 @@ function openingCast(){
   });
   Promise.all(pending).then(function(){wrap.dataset.ready="1";});
 }
-$("#startBtn").addEventListener("click",function(){
+function startGame(entry){
   if(!menuAdmitted||started)return;
   started=true;
   $("#stage").inert=false;$("#dialogueZone").inert=false;
@@ -2263,9 +2299,12 @@ $("#startBtn").addEventListener("click",function(){
   if(scareOn||voiceOn)ensureAudio();
   $("#opening").classList.add("gone");
   setTimeout(function(){$("#opening").style.display="none";sizeRain()},1150);
-  gotoScene("s00");
+  if(entry){(entry.seen||[]).forEach(k=>seenLines.add(k));branches=entry.branches.slice();syncBranches();restore(entry.current);if(Number.isInteger(entry.pendingChoice)&&awaitingChoice&&SCENES[state.scene]?.choices?.[entry.pendingChoice])pick(SCENES[state.scene].choices[entry.pendingChoice],entry.pendingChoice);else if(currentLine)speakLine(currentLine);}
+  else {clearAutoSave();state=freshState();setFog(state.fog);gotoScene("s00");}
   setSound(soundOn);if(scareOn)originalAudio.preload();
-});
+}
+$("#startBtn").addEventListener("click",()=>startGame(null));
+$("#continueBtn").addEventListener("click",()=>{if(autoEntry)startGame(autoEntry)});
 $("#openingSettingsBtn").addEventListener("click",function(){
   syncSettings();$("#settingsOverlay").classList.add("on");
   $("#settingsClose").focus({preventScroll:true});
@@ -2290,7 +2329,7 @@ $("#restartBtn").addEventListener("click",function(){if(started)restart()});
 $("#replayBtn").addEventListener("click",restart);
 $("#endingClose").addEventListener("click",function(){$("#endingOverlay").classList.remove("on")});
 document.addEventListener("keydown",function(e){
-  if(!started){if(!menuAdmitted)return;if(document.querySelector(".overlay.on")){if(e.key==="Escape")document.querySelectorAll(".overlay.on").forEach(function(o){o.classList.remove("on")});return}if((e.key==="Enter"||e.key===" ")&&!e.target.closest("button,input,select,textarea,a")){e.preventDefault();$("#startBtn").click()}return}
+  if(!started){if(!menuAdmitted)return;if(document.querySelector(".overlay.on")){if(e.key==="Escape")document.querySelectorAll(".overlay.on").forEach(function(o){o.classList.remove("on")});return}if((e.key==="Enter"||e.key===" ")&&!e.target.closest("button,input,select,textarea,a")){e.preventDefault();($("#continueBtn").hidden?$("#startBtn"):$("#continueBtn")).click()}return}
   if(e.key==="Escape"){if($("#clueOverlay").classList.contains("on")){closeClueSheet();return}document.querySelectorAll(".overlay.on").forEach(function(o){o.classList.remove("on")});return}
   if(document.querySelector(".overlay.on"))return;
   if(e.key==="m"||e.key==="M"){setSound(!soundOn);return}
@@ -2300,7 +2339,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="c"||e.key==="C"){openClueSheet();return}
   if(awaitingChoice&&/^[1-4]$/.test(e.key)){
     var btns=choicesEl.querySelectorAll(".choice"),idx=+e.key-1;
-    if(btns[idx])btns[idx].click();
+    if(btns[idx]&&!e.repeat&&!btns[idx].classList.contains("locked"))btns[idx].click();
     return;
   }
   if(e.key===" "||e.key==="Enter"){
@@ -2309,11 +2348,8 @@ document.addEventListener("keydown",function(e){
   }
 });
 
-/* ================= voice acting (SpeechSynthesis) ================= */
-/* Grandma speaks Taiwanese in an old woman's voice: a nan-TW / Hokkien
-   device voice if one exists, otherwise a zh-TW voice slowed right down
-   and pitched low. The four students stay young Mandarin; 老吳 the guide
-   is a lower, slower older-man voice, between the students and 阿嬤. */
+/* ================= voice acting: authored character recordings only ================= */
+/* Keep the original role-specific tracks; never substitute device TTS. */
 var voiceOn=true,voiceVol=.9,voiceEpoch=0,voiceFX=[],voiceTimers=[],recordedVoice=null;
 var recordedVoiceCache=new Map();
 function fetchVoiceFile(url,retried){
@@ -2382,12 +2418,20 @@ function playRecordedVoice(id,line,take,force){
       for(let i=0;i<out.length;i++)out[i]=(input[i]||0)*Math.max(0,Math.min(1,(.72-i/buf.sampleRate)/.18));
       buf=trim;
     }
-    src.buffer=buf;gain.gain.value=voiceVol*scale;src.connect(gain);gain.connect(ctx.destination);
+    src.buffer=buf;gain.gain.value=Math.min(voiceVol*scale,1.25);src.connect(gain);
+    const eerie=!!(line.opt.mimic||line.opt.sixBeat||line.who==="小女孩"||line.opt.voiceAs==="小女孩");
+    if(eerie&&ctx.createStereoPanner){
+      const dry=ctx.createStereoPanner(),wet=ctx.createStereoPanner(),delay=ctx.createDelay(.25),echo=ctx.createGain();
+      const side=line.opt.sixBeat?-.24:line.opt.mimic?.22:-.18;
+      dry.pan.value=side;wet.pan.value=-side;delay.delayTime.value=.095;echo.gain.value=.11;
+      gain.connect(dry);dry.connect(ctx.destination);gain.connect(delay);delay.connect(echo);echo.connect(wet);wet.connect(ctx.destination);
+    }else gain.connect(ctx.destination);
+    originalAudio.voice(true);
     autoLoading=false;recordedVoice={src:src,gain:gain,scale:scale};
     src.onended=function(){
-      if(recordedVoice&&recordedVoice.src===src)recordedVoice=null;
+      if(recordedVoice&&recordedVoice.src===src){recordedVoice=null;originalAudio.voice(false)}
       if(take===voiceEpoch&&currentLine===line){
-        autoVoiced=true;autoReady=performance.now()+480;quiet();
+        autoVoiced=true;autoReady=performance.now()+storyGap(line);quiet();
         if(pendingTrailHowl)pendingTrailHowl(take);
         if(!moodBeat(line,take))finishNumber(take);
       }
@@ -2399,7 +2443,8 @@ function playRecordedVoice(id,line,take,force){
 }
 function stopVoice(){cancelAutoBeat();autoLoading=false;autoVoiced=false;autoReset();numberTake=null;quiet();
   voiceEpoch++;
-  if(recordedVoice){try{recordedVoice.src.stop()}catch(_){}recordedVoice=null}
+  if(recordedVoice){try{recordedVoice.gain.gain.value=0;recordedVoice.src.stop()}catch(_){}recordedVoice=null}
+  originalAudio.voice(false);
   voiceTimers.forEach(function(t){clearTimeout(t)});voiceTimers=[];
   voiceFX.forEach(function(s){try{s.stop()}catch(_){}});voiceFX=[];
 }
@@ -2487,14 +2532,14 @@ function syncSettings(){
 $("#voiceBtn").addEventListener("click",function(){setVoice(!voiceOn)});
 $("#replayVoiceBtn").addEventListener("click",function(){if(currentLine){$("#settingsOverlay").classList.remove("on");speakLine(currentLine,true)}});
 $("#skipVoiceBtn").addEventListener("click",function(){stopVoice();toast("已跳過本段配音")});
-function setVol(v){voiceVol=v/100;if(recordedVoice)recordedVoice.gain.gain.value=voiceVol*recordedVoice.scale;if(voiceVol===0)stopVoice();$("#volSlider").value=v;$("#setVol").value=v}
+function setVol(v){voiceVol=v/100;if(recordedVoice)recordedVoice.gain.gain.value=Math.min(voiceVol*recordedVoice.scale,1.25);if(voiceVol===0)stopVoice();$("#volSlider").value=v;$("#setVol").value=v}
 $("#volSlider").addEventListener("input",function(){setVol(+this.value)});
 $("#setVol").addEventListener("input",function(){setVol(+this.value)});
 
 /* backlog */
 function openBacklog(){
   $("#backlogList").innerHTML=state.backlog.length?state.backlog.map(function(b){
-    return '<div class="bl'+(b.whisper?" whisper":"")+'"><b>'+escapeHtml(b.who)+"</b>"+escapeHtml(b.text)+"</div>";
+    return '<div class="bl'+(b.whisper?" whisper":"")+(b.choice?" choiceLog":"")+'"><b>'+escapeHtml(b.who)+"</b>"+escapeHtml(b.text)+"</div>";
   }).join(""):'<div class="bl">還沒有讀過的段落。</div>';
   $("#backlogOverlay").classList.add("on");
   var l=$("#backlogList");l.scrollTop=l.scrollHeight;
@@ -2509,11 +2554,52 @@ $("#setVoiceOn").addEventListener("click",function(){setVoice(true)});
 $("#setVoiceOff").addEventListener("click",function(){setVoice(false)});
 $("#setAmbOn").addEventListener("click",function(){setSound(true);syncSettings()});
 $("#setAmbOff").addEventListener("click",function(){setSound(false);syncSettings()});
+$("#ambVol").addEventListener("input",function(){ambientVol=+this.value/100;originalAudio.setAmbient();});
 document.querySelectorAll("#speedSeg button").forEach(function(b){
   b.addEventListener("click",function(){textSpeed=parseFloat(b.dataset.speed);syncSettings();toast("文字速度已調整")});
 });
 // Each snapshot is taken before applying the selected branch.
 var branches=[],seenLines=new Set(),fast=false,skipTimer=0,restoring=false;
+const AUTO_KEY="red-curse-ch1-auto-v1", READ_KEY="red-curse-ch1-seen-v1";
+let autoEntry=null,autoStorageOK=true,lastAutoJSON="",pendingPuzzle=null;
+function validCheckpoint(entry){
+  const saved=entry?.current?.state;
+  return !!(saved&&Array.isArray(entry.branches)&&Number.isInteger(saved.lineIdx)&&saved.lineIdx>=0&&
+    (SCENES[saved.scene]||(saved.scene==="__r"&&entry.current.reaction?.lines?.length)));
+}
+try {
+  const saved=JSON.parse(localStorage.getItem(AUTO_KEY)||"null");
+  if(validCheckpoint(saved))autoEntry=saved;
+  const read=JSON.parse(localStorage.getItem(READ_KEY)||"[]");
+  if(Array.isArray(read))read.forEach(k=>{if(typeof k==="string")seenLines.add(k)});
+} catch(e){autoStorageOK=false}
+function syncContinue(){
+  $("#continueBtn").hidden=!autoEntry;
+  $("#continueBtn").setAttribute("aria-label",autoEntry?"繼續遊戲："+(autoEntry.title||"上次進度"):"繼續遊戲");
+}
+function persistRead(){
+  try{localStorage.setItem(READ_KEY,JSON.stringify(Array.from(seenLines)))}catch(e){}
+}
+function autoPersist(){
+  if(!started||restoring||!state.scene||!currentLine||
+    $("#endingOverlay").classList.contains("on")||(!awaitingChoice&&pendingScene&&SCENES[state.scene]?.ending))return;
+  const card=SCENES[state.scene]?.card;
+  const entry={current:snap(),branches:branches.slice(),seen:Array.from(seenLines),title:card?.[0]||scenePlace||"上次進度"};
+  if(pendingPuzzle&&document.querySelector("#torn[open]")){
+    entry.current=JSON.parse(JSON.stringify(pendingPuzzle.checkpoint));
+    entry.current.state.scraps=JSON.parse(JSON.stringify(state.scraps));
+    entry.branches=pendingPuzzle.branches.slice();
+    entry.pendingChoice=pendingPuzzle.idx;
+    entry.title="木屋舊合照";
+  }
+  if(!validCheckpoint(entry))return;
+  try{const data=JSON.stringify(entry);if(data!==lastAutoJSON){localStorage.setItem(AUTO_KEY,data);lastAutoJSON=data;}autoEntry=entry;autoStorageOK=true;}
+  catch(e){autoStorageOK=false;}
+}
+function clearAutoSave(){autoEntry=null;lastAutoJSON="";pendingPuzzle=null;try{localStorage.removeItem(AUTO_KEY)}catch(e){}syncContinue()}
+syncContinue();
+window.addEventListener("pagehide",()=>{persistRead();});
+
 function snap(){
  return JSON.parse(JSON.stringify({storyRevision:14,state:state,basePlace:scenePlace,look:currentLook,weather:currentWeather,bg:currentBgName,cast:currentCast,grade:stage.dataset.grade,reaction:state.scene==="__r"?SCENES.__r:null}));
 }
@@ -2729,6 +2815,7 @@ function restore(v){setStory(false);changeNote(0,0);
  }
  restoring=true;
  try{setFog(state.fog);gotoScene(state.scene,state.lineIdx,c.bg,c.cast,c.grade,c.basePlace)}finally{restoring=false}
+ autoPersist();
 }
 function syncBranches(){
  var b=$("#branchList");b.innerHTML="";
@@ -2780,7 +2867,7 @@ function syncSaveSlots(){
  Array.from(input.options).forEach(function(o,i){o.textContent="欄位 "+(i+1)+(saveSlots[i]?" · 已存":"")});
  var item=saveSlots[Number(input.value)];
  $("#loadBtn").disabled=!item;
- $("#saveNote").textContent=(item?"上次存檔："+item.title+"。":"這個欄位還沒有存檔。")+(saveReady?" 存檔保留在此瀏覽器。":" 此瀏覽器目前僅能暫存。");
+ $("#saveNote").textContent=(item?"上次存檔："+item.title+"。":"尚無手動存檔。")+(saveReady&&autoStorageOK?" 已啟用自動續玩。":" 此瀏覽器無法保證存檔。");
 }
 $("#saveSlot").onchange=syncSaveSlots;
 $("#saveBtn").onclick=function(){
@@ -3369,12 +3456,12 @@ $("#enterMenuBtn").addEventListener("click",function(){
   if(menuAdmitted)return;
   menuAdmitted=true;menuAdmittedAt=performance.now();userInteracted=true;menuWeather.request();
   $("#safetyGate").hidden=true;$("#opening").hidden=false;
-  $("#startBtn").focus({preventScroll:true});
+  syncContinue();($("#continueBtn").hidden?$("#startBtn"):$("#continueBtn")).focus({preventScroll:true});
   scheduleMenuBolt(3500);
 });
 sizeRain();
 if(!REDUCED)requestAnimationFrame(rainLoop);
 </script>
 <div id="veil"></div><div id="delta" role="status"></div>
-<script src="./camphor.js?v=38"></script><script src="./puzzle.js?v=38"></script></body>
+<script src="./camphor.js?v=38"></script><script src="./puzzle.js?v=43"></script></body>
 </html>
