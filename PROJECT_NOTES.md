@@ -3,14 +3,21 @@
 ## 目前狀態
 
 - 正式網站：v51，GitHub main 基準：`74f2e17497e5d28ff97446aef1da205ae66968fe`。
-- v52：本機分支 `fix/v52-story-continuity`，先不推送、不部署。
+- v53（v52 補錄整合）：本機分支 `fix/v52-story-continuity`，先不推送、不部署。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
-- 已新增 16 個待錄音 recordingCue，對應 22 處台詞；暫時只顯示字幕。既有正確錄音、圖像、其他劇情與演出保留。
+- 16 個新錄音均已整合，對應 22 處台詞。recordingCue 保留作為舊存檔定位識別，已連接 voiceFile 並解除 silent。既有正確錄音、圖像、其他劇情與演出保留。
 - storyRevision 18：保存 v51 原始條件及新舊索引對照；依有效台詞索引映射，未把有條件台詞當固定索引；歷史遷移先完成後再進 v52 遷移。舊檔已在減霧場景或其後則保留當時霧值，不回溯重扣；新進場由旗標決定。既有結局圖鑑及手動槽不清除。
-- 快取版本：index.html game-version v52，camphor.js?v=52；puzzle.js、puzzle.css 未改。
-- 未接新錄音，尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
+- 快取版本：index.html game-version v53，camphor.js?v=53；puzzle.js、puzzle.css 未改。
+- 尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
 
 ## 變更日誌
+
+### 2026-12-22｜v53
+- 依「補錄_V52共16檔.zip」的原始 16 段 WAV（SHA-256：87199bf57a4843fbf67a4c9072b3ca7efd3dc5d8c6f3dca85515d48c9290e410），轉成 16 個 -v53.mp3；旁白以 1.12 倍保留音高、正規化音量，其他角色保留原速度。
+- 22 個劇情位置的字幕及條件保持逐字不變；fork／s11 舊反應存檔可自動接上錄音。storyRevision 維持 18（索引未變）。
+- WebKit 360×640、Chromium 390×844，16 個音檔均實際解碼播放至結束，22 個播放位置、重播、scatter 自動接續、v52 與 v51 反應存檔恢復通過；兩引擎兩尺寸共 108 條結局回歸均通過，console 無錯誤。音檔語意與實機聽感未逐字人工試聽。
+- 本機新分支提交，不推送、不更新正式站。
+
 
 ### 2026-12-22｜v52
 1. climax：交換提議對讀信封、不讀信封皆有效，移到小女孩揭露招新單後、學姐伸手前；沿用 GIRL-02_01。
@@ -23,7 +30,7 @@
 8. 開始遊戲（有自動存檔才確認）、設定重來使用劇情風格確認視窗；取消維持進度，確認保留手動槽與圖鑑。
 9. 手機四幕選擇自適應上移角色，選項縮緊留在畫面內；兩張橋上圖僅調整小螢幕位置及縮放，桌機原有構圖不變。
 
-## 待錄音（逐字錄製，一句一檔，以 recordingCue 命名）
+## 已整合的錄音（原始 WAV 檔名／recordingCue）
 
 - **V52-NAR-BRIDGE-02.wav**｜climax｜旁白：「老吳先退回木樁邊，重新把繩子拉緊。」
 - **V52-NAR-BRIDGE-01.wav**｜s11／heldTogether｜旁白：「老吳踩回橋上，伸手來接他們。」
