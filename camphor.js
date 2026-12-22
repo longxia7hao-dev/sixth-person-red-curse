@@ -7,14 +7,13 @@ const choice=(label,flag,to,fog=0,trust=0)=>({label,flag,to,fog,trust});
 function grove(id,title,lines,choices,bg="root0"){
  SCENES[id]={bg,card:["霧鎖嶺 · 舊山徑",title],lines,choices};
 }
-SCENES.s01.choices[0].label="攤開名冊，核對第五筆和第六格，不喊名字";
 SCENES.s05b.choices.forEach(c=>c.to="ankle");
 grove("ankle","一袋餅乾",[
  narr("霧濃得看不見石階。老吳踩空，扶著膝蓋坐了下來。"),
  narr("阿澈翻出急救包，底下壓著一包鹹餅乾。老吳的腳踝已經腫了。")
-],[choice("停下來包紮，天黑前可能趕不到山屋","boundAnkle","stump",4,1),choice("趁還看得見路，攙他慢慢走","limp","stump")],SCENES.s05b.bg);
+],[choice("停下來包紮，得在霧裡多留一會兒","boundAnkle","stump",4,1),choice("趁還看得見路，攙他慢慢走","limp","stump")],SCENES.s05b.bg);
 grove("stump","樹頭伯",[
- narr("繃帶固定住了腳踝。再起身時，最後一線天光也沒了。",{},"boundAnkle"),
+ narr("繃帶固定住了腳踝。再抬頭，手電筒只照得到眼前兩級石階。",{voiceFile:"NAR-BANDAGE-01-v38"},"boundAnkle"),
  narr("老吳把半身的重量都靠在阿澈肩上。",{},"limp"),
  narr("雷劈斷的老樟樹頭，腰間纏著褪色紅布。生鏽的香腳旁，還黏著半張金紙。"),
  L("林學姐","我們社裡叫祂樹頭伯。別坐、別用手指，紅布跟供品都別碰。低頭講聲借過就好。"),
@@ -57,7 +56,7 @@ for(const [id,title,kind,lines,text] of [
  ENDINGS[id]={no,title:"結局 "+no+" · "+title,kind,text};
  SCENES[id]={bg:id==="voices"?"mosHut":"root0",lines:lines.map(t=>narr(t)),ending:id};
 }
-const hints="天亮時還能握手嗎|有人欠孩子一句實話|霧知道你的名字|稜線上那抹紅|兩件東西沾過同一雙手|門外的人也記得你|鏡頭內外只隔一層玻璃|水聲會帶路嗎|伸出去的手空了|白灰有裡外之分|橋要收過路費|數字也能出賣人|病床邊的守護|回程的兩點光|木板後有人等著|消失的不只影像|水邊的閃光|真話也會傷人|四份筆錄一樣長|一句話有先後|繩子的另一端有人|紙上的墨還沒乾|她的腳步對嗎|有人把證據帶下山|木頭記得每個名字|黑暗裡掉了一件小東西|急救包裡少用了什麼".split("|");
+const hints="天亮時還能握手嗎|有人欠孩子一句實話|霧知道你的名字|誰來接你走那段下坡路|兩件東西沾過同一雙手|門外的人也記得你|鏡頭內外只隔一層玻璃|水聲會帶路嗎|伸出去的手空了|白灰有裡外之分|橋要收過路費|數字也能出賣人|病床邊的守護|回程的兩點光|木板後有人等著|消失的不只影像|水邊的閃光|真話也會傷人|四份筆錄一樣長|一句話有先後|繩子的另一端有人|紙上的墨還沒乾|她的腳步對嗎|有人把證據帶下山|木頭記得每個名字|黑暗裡掉了一件小東西|急救包裡少用了什麼".split("|");
 $("#endingGalleryBtn").textContent="結局圖鑑（"+ENDING_ORDER.length+" 種）";
 $("#galleryBtn").textContent="查看 "+ENDING_ORDER.length+" 種結局";
 let deltaTimer;
@@ -80,7 +79,7 @@ function groveCue(o,line,epoch){
  if(o.wood||o.snapRoot)setTimeout(()=>{if(here()&&soundOn&&scareOn)blip(92,.49,.12*scareVol)},o.snapRoot?510:0);
 }
 const newScenes=["ankle","stump","negative","lamp","fork","voices","battery","ankleLost"];
-for(const id of newScenes)for(const l of SCENES[id].lines)l.opt.silent=true;
+for(const id of newScenes)for(const l of SCENES[id].lines)if(!l.opt.voiceFile)l.opt.silent=true;
 const inspect=$("#inspect"),frame=$("#photoFrame");
 const traces={1:[.8,.54,"廟右側那抹紅色，離隊尾只剩一步。"],6:[.61,.44,"紅布上方有五根手指。樹洞裡的老伯正盯著鏡頭。"]};
 let developTimer;
@@ -136,7 +135,6 @@ jump.onclick=()=>{
 for(const [i,[x,y,d]] of Object.entries(traces)){
  CLUES["detail"+i]={img:PHOTOS[i].image,ic:"相",t:i==="6"?"樹皮下的手":"隊尾的紅影",src:"相簿放大檢視",d,short:d,kind:"沿途紀錄"};
 }
-REACTIONS.s01[0].lines.splice(1,0,["旁白","第五筆，吳振山。阿澈把紙往下拉了一格。第六格是空的。",{silent:true}]);
 
 // Keep the entire print in view until the player advances.
 for(const [id,no,alt] of [

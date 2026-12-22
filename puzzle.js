@@ -151,7 +151,19 @@ const tornPhoto=(()=>{
  function close(){
   leaveRoom();cancel();modal.close();const cb=after;after=null;if(cb)cb();
  }
- get("putAway").onclick=close;
+ const away=get("putAway");
+ away.onclick=close;
+ // A drag can suppress the next compatibility click on touch screens.
+ let press=null;
+ away.addEventListener("touchstart",e=>{press=e.touches.length===1?e.touches[0]:null},{passive:true});
+ away.addEventListener("touchcancel",()=>{press=null});
+ away.addEventListener("touchend",e=>{
+  const from=press,t=e.changedTouches[0];press=null;
+  if(!from||!e.cancelable||e.touches.length||from.identifier!==t.identifier)return;
+  e.preventDefault();
+  if(Math.hypot(t.clientX-from.clientX,t.clientY-from.clientY)<12&&
+     document.elementFromPoint(t.clientX,t.clientY)===away)away.click();
+ },{passive:false});
  get("mix").onclick=()=>{cancel();state.scraps.order=shuffled();selected=-1;draw("七片已重新打散。")};
  get("takeBack").onclick=()=>{if(selected>=0&&selected<7){const i=selected;move(state.scraps.order.indexOf(null,7));tiles[i].focus()}};
  const spots=[[.36,.72],[.88,.69],[.56,.90],[.79,.29]];
