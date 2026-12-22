@@ -24,3 +24,6 @@ Spatial edits of the game's existing behind-the-back laugh and short hospital cr
 
 sfx-girl-bridge-reveal.mp3 and sfx-girl-bridge-pull.mp3
 New mixes using the game's existing cry, paper, wood and water clips.
+
+menu-lament-loop.mp3
+Original procedural D-minor lament, bowed strings and sparse piano-like tones, created for this game.

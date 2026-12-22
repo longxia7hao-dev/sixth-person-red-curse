@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="game-version" content="v55">
+<meta name="game-version" content="v56">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -23,7 +23,9 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 /* ---------- layout ---------- */
 #app{display:block;height:100dvh;height:100svh;max-width:1280px;margin:0 auto;position:relative;background:#04090a;overflow:hidden}
 @media(min-width:900px){#app{box-shadow:0 0 90px rgba(0,0,0,.9),0 0 0 1px rgba(232,178,92,.14)}}
-#stage{position:absolute;inset:0;overflow:hidden;background:#071417}
+#stage{position:absolute;inset:0;overflow:clip;background:#071417}
+/* Isolate deliberately oversized scenery without making the HUD scrollable. */
+#stageVisuals{position:absolute;inset:0;overflow:clip}
 #bg{position:absolute;inset:-4%;background-size:cover;background-position:center 42%;animation:kenburns 26s ease-in-out infinite alternate;transition:opacity .9s ease,filter 1.2s ease;filter:brightness(.68) contrast(1.18) saturate(.78)}
 @keyframes kenburns{from{transform:scale(var(--z0,1.02)) translate(0,0)}to{transform:scale(var(--z1,1.13)) translate(-1.6%,-2.2%)}}
 #bgTint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,7,8,.58),rgba(2,7,8,.12) 34%,rgba(2,7,8,.2) 58%,rgba(1,5,6,.85) 97%);pointer-events:none}
@@ -182,7 +184,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   -webkit-mask-image:linear-gradient(#000 40%,transparent 56%);mask-image:linear-gradient(#000 40%,transparent 56%);
   visibility:hidden;opacity:0;pointer-events:none;filter:brightness(1.24) contrast(1.09) saturate(1.13)}
 #opening.bolt #openingTreeGhost{visibility:visible;opacity:.94}
-#opening .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,9,10,.55),rgba(3,9,10,.14) 38%,rgba(3,9,10,.88) 90%)}
+#opening .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,9,10,.55),rgba(3,9,10,.14) 38%,rgba(3,9,10,.88) 86%,#03090a 98%,#03090a 100%)}
 #openingCast{position:absolute;left:50%;width:min(98%,1000px);bottom:calc(100% - var(--menu-base));height:var(--menu-portrait-h);transform:translateX(-50%);pointer-events:none;z-index:3;
   visibility:hidden;-webkit-mask-image:linear-gradient(#000 64%,transparent 78%);mask-image:linear-gradient(#000 64%,transparent 78%)}
 #openingCast[data-ready]{visibility:visible}
@@ -198,7 +200,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #opening.bolt #openingLightning{animation:menuBolt 330ms ease-out both}
 @keyframes menuBolt{0%{opacity:.44}27%{opacity:.20}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#opening.bolt #openingLightning{animation:none;opacity:0}}
-#openingInner{position:relative;z-index:5;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(30px + env(safe-area-inset-top,0px)) 22px calc(26px + var(--bottom-pad))}
+#openingInner{position:relative;z-index:5;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(clamp(32px,5.5vh,48px) + env(safe-area-inset-top,0px)) 22px calc(26px + var(--bottom-pad))}
 h1.title{margin:0;font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif;font-weight:900;font-size:clamp(52px,13vw,104px);letter-spacing:.1em;line-height:1.12;text-shadow:0 6px 40px rgba(0,0,0,.9)}
 h1.title span{display:inline-block;animation:titleIn 1.4s cubic-bezier(.2,.8,.2,1) both}
 h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){animation-delay:.32s}h1.title span:nth-child(4){animation-delay:.48s}
@@ -728,8 +730,22 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 #continueBtn[hidden]{display:none!important}
 #opening:has(#continueBtn:not([hidden])) .menuBtns{gap:7px;margin-bottom:1vh}
 #opening:has(#continueBtn:not([hidden])) #startBtn,#opening:has(#continueBtn:not([hidden])) #openingSettingsBtn{min-height:44px;padding:7px 12px;font-size:16px}
-#ambVol{min-width:45px;width:62px;max-width:100%;accent-color:var(--amber);min-height:36px}
-#settingsOverlay .setRow:has(#ambVol){gap:5px}
+#settingsOverlay .sheet{min-width:0;display:flex;flex-direction:column;overflow:hidden}
+#settingsOverlay .sheet>h2,#settingsOverlay .sheet>.sub,#settingsOverlay #settingsClose{flex:none}
+#settingsBody{min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:0 2px;overscroll-behavior:contain}
+#settingsOverlay #settingsClose{margin:8px 0 0;min-height:44px}
+#settingsOverlay .setRow{min-width:0;max-width:100%}
+#settingsOverlay .setRow .seg{min-width:0;max-width:100%;flex-wrap:wrap}
+#settingsOverlay .setRow input[type="range"]{flex:1 1 0;min-width:0;max-width:100%;min-height:36px;margin:0 2px}
+#ambVol{accent-color:var(--amber)}
+#settingsOverlay .sheet:focus-within{scroll-padding:4px}
+#settingsOverlay .sheet button:focus-visible{outline-offset:-2px}
+#settingsOverlay .sheet>button,#settingsOverlay #jump{margin-inline:0;max-width:100%}
+#galleryOverlay .sheet{scrollbar-width:thin;scrollbar-color:#645049 #101c1d;overflow-x:hidden}
+#galleryOverlay .sheet::-webkit-scrollbar{width:9px}
+#galleryOverlay .sheet::-webkit-scrollbar-track{background:#101c1d;border-radius:8px}
+#galleryOverlay .sheet::-webkit-scrollbar-thumb{background:#645049;border:2px solid #101c1d;border-radius:8px}
+#galleryOverlay .sheet::-webkit-scrollbar-thumb:hover{background:#8b6a58}
 #backlogList .bl.choiceLog{color:#e8ca85;border-left:2px solid var(--amber);padding-left:8px}
 #newRunOverlay{z-index:90}
 #newRunOverlay .sheet{max-width:420px}
@@ -785,6 +801,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 @media(min-width:641px){#hud{grid-template-columns:minmax(0,1fr) minmax(260px,400px);align-items:start;column-gap:12px}#hud .hud-tools{grid-column:2;grid-row:1/3}#hud .hud-status{grid-column:1;grid-row:1;align-self:end;justify-content:flex-start}#hud #progressWrap{grid-column:1;grid-row:2;align-self:start}#hud #placeTag{font-size:12px;flex:0 1 auto}#hud #progressWrap{max-width:260px}#hud #fogTrack{width:38px}#groupPrint{top:calc(65px + env(safe-area-inset-top))}}
 </style>
 <section id="stage" aria-label="遊戲畫面" inert>
+  <div id="stageVisuals">
   <output id="selfTimer" aria-live="assertive" hidden></output>
     <div id="bg"><div id="amaConvulsion" aria-hidden="true"></div><img id="paperBridgeBody" src="./assets/paper-bridge-shudder-body.webp" alt="" aria-hidden="true" decoding="async"></div><div id="bgTint"></div><div id="storyBreath" aria-hidden="true"></div>
     <div class="foglayer fog-a"></div>
@@ -805,6 +822,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
     <div id="evidenceInsert" hidden><div class="evidence-paper"></div></div>
     <div id="cameraCloseup" hidden role="img" aria-label="數位相機背面，液晶螢幕顯示登山口合照"><div class="camera-body" style="--lcd-x:15.2995%;--lcd-y:28.418%;--lcd-w:43.75%;--lcd-h:48.9258%;"><img class="camera-shell" src="./assets/camera-rear-1998.webp" alt="" draggable="false"><img class="camera-lcd" src="./assets/trailhead-group-1998.webp" alt="" draggable="false"></div></div>
     <img id="groupPrint" hidden alt="">
+  </div>
     <header id="hud" aria-label="遊戲工具列">
       <div class="hud-tools"><button class="hudbtn" id="clueBtn" type="button" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M8 7V5a4 4 0 0 1 8 0v2M7 7h10a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a3 3 0 0 1 3-3Z"/><path d="M8 13h8v5H8zM4 11h16"/></svg><span class="hud-label">物品 <b id="clueCount">0</b></span></button><button class="hudbtn" id="backlogBtn" type="button" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M4 12a8 8 0 1 1 3 6M4 7v5h5M12 8v4l3 2"/></svg><span class="hud-label">回看</span></button><button class="hudbtn" id="albumBtn" type="button" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8" cy="10" r="1.5"/><path d="m4 17 5-4 4 3 3-5 5 6"/></svg><span class="hud-label">相簿</span></button><button class="hudbtn" id="autoStory" type="button" hidden aria-pressed="false" aria-label="自動播放"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 5 11 7-11 7V5Z" class="hud-play"/><path d="M9 5v14m6-14v14" class="hud-pause"/></svg><span class="hud-label">自動</span></button><button class="hudbtn" id="settingsBtn" type="button" aria-label="設定選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="7"/></svg><span class="hud-label">設定</span></button></div>
       <div class="hud-status"><div id="placeTag" aria-hidden="true"></div><div id="fogMeter"><span>霧氣</span><div id="fogTrack"><div id="fogFill"></div></div><span id="fogLabel">薄霧</span></div></div>
@@ -830,7 +848,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
 </div>
 <div class="overlay" id="clueOverlay" role="dialog" aria-modal="true" aria-label="物品與線索">
     <div class="sheet">
-      <header class="clueHead"><h2 id="clueTitle" tabindex="-1">物品與線索</h2><button class="clueBack" type="button" id="clueCloseTop">返回</button></header><div class="sub">查閱道具、照片和找到的手記。</div>
+      <header class="clueHead"><h2 id="clueTitle" tabindex="-1">物品與線索</h2></header><div class="sub">查閱道具、照片和找到的手記。</div>
       <div id="clueNav" role="group" aria-label="跳至分類"></div>
       <div id="clueList" tabindex="0" aria-label="物品與紀錄內容"></div>
       <button class="bigbtn" id="clueClose" type="button">回到霧中</button>
@@ -865,12 +883,12 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
   </div>
 
   <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="設定">
-    <div class="sheet"><h2>設定</h2><div class="sub">配音、驚嚇效果與文字速度。</div>
+    <div class="sheet"><h2>設定</h2><div class="sub">配音、驚嚇效果與文字速度。</div><div id="settingsBody">
       <div class="setRow"><span class="lab">配音</span><div class="seg"><button id="setVoiceOn" type="button">開</button><button id="setVoiceOff" type="button">關</button></div>
         </div>
       <div class="setRow"><span class="lab">配音音量</span><input id="setVol" type="range" min="0" max="100" value="90" style="flex:1;accent-color:var(--amber);min-height:36px" aria-label="設定配音音量"></div>
-      <div class="setRow"><span class="lab">配樂／環境音</span><div class="seg"><button id="setAmbOn" type="button">開</button><button id="setAmbOff" type="button">關</button></div><input id="ambVol" type="range" min="0" max="100" value="100" aria-label="配樂與環境音音量">
-        </div>
+      <div class="setRow"><span class="lab">配樂／環境音</span><div class="seg"><button id="setAmbOn" type="button">開</button><button id="setAmbOff" type="button">關</button></div></div>
+      <div class="setRow"><label class="lab" for="ambVol">環境音量</label><input id="ambVol" type="range" min="0" max="100" value="100" aria-label="配樂與環境音音量"></div>
       <div class="setRow"><span class="lab">驚嚇效果</span><div class="seg"><button id="setScareOn" type="button">開</button><button id="setScareOff" type="button">關</button></div>
         </div>
       <div class="setRow"><span class="lab">驚嚇音量</span><input id="setScareVol" type="range" min="0" max="100" value="70" style="flex:1;accent-color:var(--red);min-height:36px" aria-label="驚嚇音量"></div>
@@ -884,7 +902,7 @@ h1.title span:nth-child(2){animation-delay:.16s}h1.title span:nth-child(3){anima
         <span class="note" id="saveNote">存檔保留在此瀏覽器。</span></div>
       <div class="setRow ingameOnly"><span class="lab">重玩</span><div class="seg"><button id="skipRead" type="button">快轉已讀</button><button type="button" id="rewindMenu" disabled>上個選擇</button></div></div>
 <button class="ghostbtn" id="jump" hidden></button><details class="ingameOnly"><summary style="cursor:pointer;padding:12px">回到本輪任一分岔</summary><div id="branchList"></div></details>
-<button class="bigbtn" id="settingsClose" type="button">回到故事</button></div>
+</div><button class="bigbtn" id="settingsClose" type="button">回到故事</button></div>
   </div>
 
   <div class="overlay" id="galleryOverlay" role="dialog" aria-modal="true" aria-label="結局圖鑑">
@@ -1858,7 +1876,7 @@ function afterTyped(){if(!fast){seenLines.add(readKey());persistRead();}if(!voic
 function advance(automatic){autoReset();
   if(!started||awaitingChoice||pendingScene||document.querySelector(".overlay.on,#torn[open]"))return;
   // The first tap reveals text only; only advancing or skipping voice cancels it.
-  if(typing){fast=false;clearTimeout(skipTimer);clearTimeout(typeTimer);typing=false;textEl.textContent=currentLine.text;afterTyped();return}
+  if(typing){fast=false;clearTimeout(skipTimer);clearTimeout(typeTimer);typeTimer=null;typing=false;textEl.textContent=currentLine.text;afterTyped();return}
   var sc=SCENES[state.scene];
   if(photoJob&&!fast&&!jumping)return;
   if(currentLine.opt.timerShot&&!fast&&!jumping){takeGroupPhoto();return}
@@ -2460,8 +2478,22 @@ $("#openingSettingsBtn").addEventListener("click",function(){
   syncSettings();$("#settingsOverlay").classList.add("on");
   $("#settingsClose").focus({preventScroll:true});
 });
-textEl.addEventListener("click",function(e){e.stopPropagation();advance()});
-nextHint.addEventListener("click",function(e){e.stopPropagation();advance()});
+// A press begun during typewriting belongs to that caption, even if it
+// completes (or auto-play moves on) before the pointer is released.
+let dialoguePress=null;
+function rememberDialoguePress(){dialoguePress={line:currentLine,epoch:sceneEpoch,typing:typing}}
+function dialogueClick(e){
+  e.stopPropagation();
+  const press=dialoguePress;dialoguePress=null;
+  if(e.detail!==0&&press&&(press.line!==currentLine||press.epoch!==sceneEpoch))return;
+  if(e.detail!==0&&press?.typing&&!typing){autoReset();return}
+  advance();
+}
+[textEl,nextHint].forEach(function(el){
+  el.addEventListener("pointerdown",rememberDialoguePress);
+  el.addEventListener("pointercancel",()=>{dialoguePress=null});
+  el.addEventListener("click",dialogueClick);
+});
 stage.addEventListener("click",function(e){
   if(e.target.closest("#hud")||e.target.closest("button"))return;
   advance();
@@ -2474,7 +2506,6 @@ function openClueSheet(){
 $("#clueBtn").addEventListener("click",openClueSheet);
 function closeClueSheet(){$("#clueOverlay").classList.remove("on");$("#clueBtn").focus({preventScroll:true})}
 $("#clueClose").addEventListener("click",closeClueSheet);
-$("#clueCloseTop").addEventListener("click",closeClueSheet);
 $("#soundBtn").addEventListener("click",function(){setSound(!soundOn);if(soundOn)toast("環境音已開啟")});
 $("#restartBtn").addEventListener("click",function(){if(started)confirmNewRun(restart)});
 $("#replayBtn").addEventListener("click",restart);
@@ -3580,7 +3611,7 @@ document.addEventListener("touchend",unlockMenuAudio,{capture:true,passive:true}
 document.addEventListener("keydown",unlockMenuAudio,{capture:true,passive:true});
 
 var menuWeather=(function(){
-  var ctx=null,bus=null,rain=null,pending=false,rev=0;
+  var ctx=null,bus=null,rain=null,lament=null,pending=false,lamentPending=false,rev=0;
   var cache={},currentThunder=null,thunderGain=null,slot=0;
   var opening=$("#opening");
   function load(name){
@@ -3607,8 +3638,24 @@ var menuWeather=(function(){
       opening.dataset.thunderCount=String(++slot);
     }).catch(function(){});
   }
+  function playLament(){
+    if(!canPlay()||lament||lamentPending)return;
+    lamentPending=true;var k=rev;
+    load("menu-lament-loop").then(function(b){
+      if(rev!==k)return;
+      lamentPending=false;if(!canPlay())return;
+      var a=ctx.currentTime,g=ctx.createGain();
+      g.gain.value=.95;g.connect(bus);
+      lament=ctx.createBufferSource();lament.buffer=b;lament.loop=true;
+      lament.connect(g);lament.start(a);
+      if(!rain){bus.gain.cancelScheduledValues(a);bus.gain.setValueAtTime(bus.gain.value,a);bus.gain.linearRampToValueAtTime(.765*ambientVol,a+.38);}
+      opening.dataset.lamentPlaying="true";
+    }).catch(function(){if(k===rev)lamentPending=false;});
+  }
   function play(){
-    if(!canPlay()||rain||pending)return;
+    if(!canPlay())return;
+    playLament();
+    if(rain||pending)return;
     pending=true;var k=rev;
     load("menu-rain-loop").then(function(b){
       if(rev!==k)return;
@@ -3625,25 +3672,25 @@ var menuWeather=(function(){
     if(!soundOn||!menuAdmitted||started||document.hidden)return;
     try{
       wire();
-      ["menu-rain-loop","menu-thunder-1","menu-thunder-2"].forEach(function(a){load(a).catch(function(){});});
+      ["menu-rain-loop","menu-thunder-1","menu-thunder-2","menu-lament-loop"].forEach(function(a){load(a).catch(function(){});});
       if(ctx.state==="running")play();
       else ctx.resume().then(play).catch(function(){});
     }catch(e){}
   }
   function stop(fadeMs){
-    rev++;pending=false;delete opening.dataset.rainPlaying;
-    var r=rain,q=currentThunder,b=bus,dt=(fadeMs||0)/1000;rain=null;currentThunder=null;
+    rev++;pending=false;lamentPending=false;delete opening.dataset.rainPlaying;delete opening.dataset.lamentPlaying;
+    var r=rain,m=lament,q=currentThunder,b=bus,dt=(fadeMs||0)/1000;rain=null;lament=null;currentThunder=null;
     if(ctx&&b){
       var at=ctx.currentTime;
       b.gain.cancelScheduledValues(at);b.gain.setValueAtTime(b.gain.value,at);b.gain.linearRampToValueAtTime(0,at+dt);
-      [r,q].forEach(function(v){if(v){try{v.stop(at+dt+.01)}catch(e){}}});
+      [r,m,q].forEach(function(v){if(v){try{v.stop(at+dt+.01)}catch(e){}}});
     }
   }
   document.addEventListener("visibilitychange",function(){
     if(document.hidden){stopMenuBolt(true);stop(140);return;}
     if(menuAdmitted&&!started){scheduleMenuBolt(4100);request();}
   });
-  return {setAmbient:function(){if(bus&&rain&&ctx)bus.gain.setTargetAtTime(.765*ambientVol,ctx.currentTime,.12)},setThunderVolume:function(){if(thunderGain&&ctx)thunderGain.gain.setTargetAtTime(.49*scareVol,ctx.currentTime,.04)},stopThunder:function(){if(currentThunder){try{currentThunder.stop()}catch(_){}currentThunder=null;thunderGain=null;}},request:request,stop:stop,strike:strike};
+  return {setAmbient:function(){if(bus&&(rain||lament)&&ctx)bus.gain.setTargetAtTime(.765*ambientVol,ctx.currentTime,.12)},setThunderVolume:function(){if(thunderGain&&ctx)thunderGain.gain.setTargetAtTime(.49*scareVol,ctx.currentTime,.04)},stopThunder:function(){if(currentThunder){try{currentThunder.stop()}catch(_){}currentThunder=null;thunderGain=null;}},request:request,stop:stop,strike:strike};
 })();
 
 /* init */

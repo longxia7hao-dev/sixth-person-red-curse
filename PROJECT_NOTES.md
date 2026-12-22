@@ -12,6 +12,13 @@
 
 ## 變更日誌
 
+### 2026-12-22｜v56
+- 舞台超寬根因：foglayer 寬 160% 且 fogWipe 左右超出 20% 並動畫位移，舊 1280px 舞台測得 scrollWidth 1703～1756px。新增等大小 clip 特效層，把 HUD 與特效隔離，stage 亦使用 overflow:clip。
+- 打字機保留首點補完再點推進；新增 pointerdown 綁定當前台詞，避免按下時未讀完、放開剛完成造成跳句；自動播放及原錄音不變。
+- 設定 100% 寬按鈕的水平 margin 造成 2px 溢出，改成零水平 margin；環境音量獨立對齊三滑桿；設定內容可垂直捲、關閉鍵固定在底部。結局圖鑑深色捲軸、主目錄上方留白與底部不透明漸層、物品只留底部關閉鍵。
+- 同意進入主目錄時加入全新 52 秒 D 小調原創悲淒配樂 menu-lament-loop.mp3，低沉弦樂與零落琴音疊合既有雨聲；沿用配樂環境音開關與音量，開始遊戲時淡出，無自動播放突襲。
+- 兩引擎五尺寸共十項 HUD、強制 scrollLeft=431、打字點擊、按住跨打字完成、自動／暫停皆通過；1280 實測 scrollWidth=clientWidth=1280、scrollLeft=0。十組設定驗收、錄音自動播放兩組、入口音樂啟停／音量／淡出兩組通過；27 結局乘兩引擎兩尺寸共 108 條回歸，無 console 錯誤。SCENES、REACTIONS、ENDINGS 原文完全一致。
+
 ### 2026-12-22｜v55
 - 正式 GitHub Pages [部署紀錄](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51073364575) 成功；首頁、指定圖片、camphor.js 皆 HTTP 200 且與本機一致。WebKit／Chromium 375×812 實際公開網址載圖、停留及切換通過，console 無錯誤。
 - 小彤目擊紅衣女孩時改用玩家指定的縮瞳定稿，畫面解析度 1152×1728，僅無損移除 JPEG 中繼資料。保留原有場景次序、3.2 秒停留、切換及音效。
