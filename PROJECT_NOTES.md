@@ -2,6 +2,8 @@
 
 ## 目前狀態
 
+- 本機 v59 待補錄：依使用者原句調整 s01 紅絲帶三句對話，未改動小彤原句、其他劇情或索引。三句先停用舊語音，待新版錄音。正式站仍為 v58。
+
 - 正式網站：v58，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`0e56884b564d75a1bf17f375ba54b4b16365cdf6`，2026-12-22（臺北時間）部署及線上驗證成功。
 - v53（v52 補錄整合）：`fix/v52-story-continuity` 已快轉合併至 main 並推送。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
@@ -11,6 +13,9 @@
 - 尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
 
 ## 變更日誌
+
+### 2026-12-22｜v59（本機待補錄）
+- 老吳：V59-WU-RIBBON-01.wav；阿澈：V59-CHE-RIBBON-01.wav；林學姐：V59-LIN-RIBBON-01.wav。保留小彤「可是我真的有看到……」及所有前後演出；三處暫設 silent:true，不重複利用不同內容的舊錄音。
 
 ### 2026-12-22｜v58
 - [正式部署](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51082134704) 成功；首頁及剪輯音檔 HTTP 200 且逐位元一致，WebKit/Chromium 實際公開站預先解碼、同意後播放及開始故事停止均通過。
