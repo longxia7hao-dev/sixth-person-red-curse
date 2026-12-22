@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="game-version" content="v53">
+<meta name="game-version" content="v55">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -1451,7 +1451,8 @@ function fogWipe(){
 }
 function lineAllowed(l){return (!l.when||state.flags[l.when])&&(!l.unless||!state.flags[l.unless]);}
 BG.guideTurn="./assets/guide-turn.webp";
-BG.ribbonTrail="./assets/ribbon-trail.webp";
+BG.ribbonTrail="./assets/ribbon-trail-v55.jpeg";
+BG_POS.ribbonTrail="82% 34%";
 const ribbonFrame=new Image();
 let forestUntil=0,forestTimer=0,photoJob=null,beatLine=null;
 function cancelPhoto(){
