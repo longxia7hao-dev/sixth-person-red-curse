@@ -1515,11 +1515,11 @@ function moodBeat(line,take){
   }
 }
 function holdForest(line,epoch){
-  forestUntil=performance.now()+3200;
+  forestUntil=performance.now()+(autoStoryOn?500:3200);
   if(ribbonFrame.complete&&ribbonFrame.naturalWidth)return;
   forestUntil=performance.now()+8000;
   ribbonFrame.decode().catch(()=>{}).then(()=>{
-    if(epoch===sceneEpoch&&currentLine===line&&currentBgName==="ribbonTrail")forestUntil=performance.now()+3200;
+    if(epoch===sceneEpoch&&currentLine===line&&currentBgName==="ribbonTrail")forestUntil=performance.now()+(autoStoryOn?500:3200);
   });
 }
 const wardFrame=new Image(),trailFrame=new Image();
@@ -1617,6 +1617,9 @@ function cancelAutoBeat(){
 function setStory(on){
   if(!on)cancelAutoBeat();
   autoStoryOn=!!on;
+  if(currentLine?.opt?.bg==="ribbonTrail"&&currentBgName==="ribbonTrail"&&ribbonFrame.complete&&ribbonFrame.naturalWidth){
+    forestUntil=on?Math.min(forestUntil||Infinity,performance.now()+500):Math.max(forestUntil,performance.now()+3200);
+  }
   storyButton.setAttribute("aria-pressed",String(autoStoryOn));
   storyButton.querySelector(".hud-label").textContent=on?"暫停":"自動";
   storyButton.setAttribute("aria-label",on?"暫停自動播放":"自動播放");
@@ -1636,6 +1639,12 @@ function checkStory(){
   if(!currentLine||awaitingChoice||pendingScene||typing||photoJob||countBeat!==null||restoring||
      document.querySelector(".overlay.on,dialog[open]")){
     autoReset();return;
+  }
+  // The fleeting red girl is a visual scare, not a spoken beat.
+  // In auto mode keep it for half a second and cut the scream on advance.
+  if(currentLine.opt.bg==="ribbonTrail"){
+    if(now>=Math.max(forestUntil,autoFloor)){advance(true);return}
+    autoTimer=setTimeout(checkStory,Math.max(10,Math.min(65,Math.max(forestUntil,autoFloor)-now)));return;
   }
   if(!autoReady)autoReady=autoVoiced?now+storyGap(currentLine):now+Math.max(1800,Array.from(currentLine.text).length*205+storyGap(currentLine));
   if(autoLoading||recordedVoice||voiceTimers.length||numberTake||autoCues||originalAudio.state().shots||
@@ -1668,7 +1677,7 @@ function showLine(){autoBeat=false;autoLine++;autoCues=0;autoReset();storyButton
   if(line.opt.evidence==="photoBack"&&tornPhoto.locked())line=L("旁白","阿澈想起信封裡散落的相紙，還有日記裡那對母女。",{bg:"p104",silent:true});
   currentLine=line;
   const cueOpt=line.opt;
-  autoFloor=performance.now()+Math.max(cueOpt.scare?3300:0,cueOpt.haunt?cueOpt.haunt.delay+600||0:0,cueOpt.groupPrint||cueOpt.develop?3600:0,cueOpt.sixBeat?1600:0);
+  autoFloor=performance.now()+Math.max(cueOpt.bg==="ribbonTrail"?500:0,cueOpt.scare?3300:0,cueOpt.haunt?cueOpt.haunt.delay+600||0:0,cueOpt.groupPrint||cueOpt.develop?3600:0,cueOpt.sixBeat?1600:0);
   if(fast&&!jumping&&!seenLines.has(readKey(true)))fast=false;
   const print=$("#groupPrint");
   print.hidden=!line.opt.groupPrint;
