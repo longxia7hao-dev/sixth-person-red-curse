@@ -2,19 +2,18 @@
 
 ## 目前狀態
 
-- 本機 v60 待發布：登山口石階岔路三句改為既有 p78 左右分岔構圖；第 13 結局病房外按使用者提案改寫，保留平安符決定分支及其他 27 結局判定。
-
-- 正式網站：v59，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`c27b92f023dd7b38dcd2fbc301eaba1047cb4c45`，2026-12-22（臺北時間）部署及線上驗證成功。
+- 正式網站：v60，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`120b576f8eb563cd7acf2133e981cd10baeaea0d`，2026-12-22（臺北時間）部署及線上驗證成功。
 - v53（v52 補錄整合）：`fix/v52-story-continuity` 已快轉合併至 main 並推送。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
 - 16 個新錄音均已整合，對應 22 處台詞。recordingCue 保留作為舊存檔定位識別，已連接 voiceFile 並解除 silent。既有正確錄音、圖像、其他劇情與演出保留。
 - storyRevision 18：保存 v51 原始條件及新舊索引對照；依有效台詞索引映射，未把有條件台詞當固定索引；歷史遷移先完成後再進 v52 遷移。舊檔已在減霧場景或其後則保留當時霧值，不回溯重扣；新進場由旗標決定。既有結局圖鑑及手動槽不清除。
-- 快取版本：index.html game-version v59，camphor.js?v=53；puzzle.js、puzzle.css 未改。
+- 快取版本：index.html game-version v60，camphor.js?v=53；puzzle.js、puzzle.css 未改。
 - 尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
 
 ## 變更日誌
 
-### 2026-12-22 至 23｜v60（本機待發布）
+### 2026-12-22 至 23｜v60
+- [正式部署](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51111123971) 成功。正式網址首頁、五張圖、18 音檔共 24 資源全部 HTTP 200、逐位元相符。正式站 WebKit／Chromium 手機實測十六句錄音、嘶吼與兩種播放模式下小彤低聲呼喚、三張過場皆通過，console 零錯誤。
 - 第一次報數五聲後配置使用者 GIRL-CALL-XIAOTONG.wav 第二聲（3.88–5.66 秒）作為遠處低聲呼喚，音效增益 .30，與「五」及小彤下一句互不重疊；不新增字幕或改動 s02 第六聲。WebKit／Chromium 各測自動、手動、配音靜音及驚嚇關閉，共八組通過；音效開始至小彤台詞約 1.96–2.54 秒，無重疊。
 - 補下山攙扶、住戶用有線電話叫救護車、夜間急診問診三張專屬圖；求援圖採用使用者修正電話線的 IMG_7750 原圖（移除中繼資料、像素完全一致）。不改台詞及音檔。
 - 第 13 結局（病房外）限定重寫：岔路呼喊只說「有人嗎？」；中邪抽搐／非語言嘶吼、隊友保護頭部、呆滯、焦黑平安符保命伏筆、霧散下山、經醫師觀察後媽媽陪至病房，阿嬤台語尖叫，最後瞬切阿澈詭異笑容。保留第 03 結局及溪邊分支。採衣物墊頭而非塞嘴，避免遊戲傳遞錯誤急救資訊。
