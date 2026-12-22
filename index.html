@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="game-version" content="v57">
+<meta name="game-version" content="v58">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -3612,7 +3612,7 @@ document.addEventListener("keydown",unlockMenuAudio,{capture:true,passive:true})
 
 var menuWeather=(function(){
   var ctx=null,bus=null,bedDuck=null,rain=null,lament=null,pending=false,lamentPending=false,rev=0;
-  var valleyCry=null,valleyGain=null,valleyPlayed=false;
+  var valleyCry=null,valleyGain=null,valleyPlayed=false,cryBuffer=null,cryBytes=null,cryPreload=null;
   var cache={},currentThunder=null,thunderGain=null,slot=0;
   var opening=$("#opening");
   function load(name){
@@ -3628,6 +3628,16 @@ var menuWeather=(function(){
     ctx.addEventListener("statechange",function(){if(ctx.state==="running")play();});
   }
   function canPlay(){return soundOn&&menuAdmitted&&!started&&!document.hidden&&ctx&&ctx.state==="running";}
+  function prepareCry(){
+    if(cryPreload)return cryPreload;
+    cryBytes=fetch("./audio/menu-valley-scream-v58.mp3").then(function(r){if(!r.ok)throw Error("menu scream");return r.arrayBuffer()}).catch(function(){return null});
+    cryPreload=cryBytes.then(function(bytes){
+      var Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+      if(!bytes||!Offline)return null;
+      try{return new Offline(1,1,44100).decodeAudioData(bytes.slice(0)).then(function(b){cryBuffer=b;opening.dataset.valleyCryReady="true";return b}).catch(function(){return null})}catch(_){return null}
+    });
+    return cryPreload;
+  }
   function stopValleyCry(){
     if(valleyCry){try{valleyCry.stop()}catch(_){}valleyCry=null;valleyGain=null}
     delete opening.dataset.valleyCryPlaying;
@@ -3638,16 +3648,20 @@ var menuWeather=(function(){
     valleyPlayed=true;var k=rev;
     try{
       wire();
-      var audioReady=ctx.state==="running"?Promise.resolve():ctx.resume();
-      Promise.all([audioReady,load("menu-valley-scream-v57")]).then(function(v){
-        if(k!==rev||!canPlay()||!scareOn||scareVol===0)return;
+      function begin(b){
+        if(!b||k!==rev||!canPlay()||!scareOn||scareVol===0)return;
         var a=ctx.currentTime,src=ctx.createBufferSource(),g=ctx.createGain();
-        src.buffer=v[1];g.gain.value=.92*scareVol;src.connect(g);g.connect(ctx.destination);
+        src.buffer=b;g.gain.value=.92*scareVol;src.connect(g);g.connect(ctx.destination);
         bedDuck.gain.cancelScheduledValues(a);bedDuck.gain.setValueAtTime(.16,a);bedDuck.gain.setValueAtTime(.16,a+Math.max(.1,src.buffer.duration-2));bedDuck.gain.linearRampToValueAtTime(1,a+src.buffer.duration);
         valleyCry=src;valleyGain=g;opening.dataset.valleyCryPlaying="true";opening.dataset.valleyCryCount="1";
         src.onended=function(){if(valleyCry===src){valleyCry=null;valleyGain=null;delete opening.dataset.valleyCryPlaying}};
         src.start(a);
-      }).catch(function(){});
+      }
+      // Ready before consent: use the predecoded buffer directly inside the gesture.
+      if(cryBuffer&&ctx.state==="running"){begin(cryBuffer);return}
+      var audioReady=ctx.state==="running"?Promise.resolve():ctx.resume();
+      var bufferReady=cryBuffer?Promise.resolve(cryBuffer):prepareCry().then(function(b){return b||cryBytes.then(function(bytes){return bytes?ctx.decodeAudioData(bytes.slice(0)):load("menu-valley-scream-v58")})});
+      Promise.all([audioReady,bufferReady]).then(function(v){begin(v[1])}).catch(function(){});
     }catch(_){}
   }
   function strike(){
@@ -3713,7 +3727,7 @@ var menuWeather=(function(){
     if(document.hidden){stopMenuBolt(true);stop(140);return;}
     if(menuAdmitted&&!started){scheduleMenuBolt(4100);request();}
   });
-  return {setAmbient:function(){if(bus&&(rain||lament)&&ctx)bus.gain.setTargetAtTime(.765*ambientVol,ctx.currentTime,.12)},setThunderVolume:function(){if(thunderGain&&ctx)thunderGain.gain.setTargetAtTime(.49*scareVol,ctx.currentTime,.04);if(valleyGain&&ctx)valleyGain.gain.setTargetAtTime(.92*scareVol,ctx.currentTime,.04)},stopThunder:function(){stopValleyCry();if(currentThunder){try{currentThunder.stop()}catch(_){}currentThunder=null;thunderGain=null;}},request:request,stop:stop,strike:strike,cry:cry};
+  return {setAmbient:function(){if(bus&&(rain||lament)&&ctx)bus.gain.setTargetAtTime(.765*ambientVol,ctx.currentTime,.12)},setThunderVolume:function(){if(thunderGain&&ctx)thunderGain.gain.setTargetAtTime(.49*scareVol,ctx.currentTime,.04);if(valleyGain&&ctx)valleyGain.gain.setTargetAtTime(.92*scareVol,ctx.currentTime,.04)},stopThunder:function(){stopValleyCry();if(currentThunder){try{currentThunder.stop()}catch(_){}currentThunder=null;thunderGain=null;}},request:request,stop:stop,strike:strike,cry:cry,prepareCry:prepareCry};
 })();
 
 /* init */
@@ -3767,6 +3781,7 @@ FOCUS_BG.girlBridgeNear=1;
 bgEl.style.backgroundImage="url("+BG.trail+")";
 setFog(35);
 openingCast();
+menuWeather.prepareCry();
 $("#enterMenuBtn").addEventListener("click",function(){
   if(menuAdmitted)return;
   menuAdmitted=true;menuAdmittedAt=performance.now();userInteracted=true;menuWeather.request();menuWeather.cry();

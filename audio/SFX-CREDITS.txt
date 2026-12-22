@@ -30,3 +30,6 @@ Original procedural D-minor lament, bowed strings and sparse piano-like tones, c
 
 menu-valley-scream-v57.mp3
 User-supplied original FX-SCREAM-怨念尖嘯版.wav, encoded for browser playback with modest peak headroom, no added effects.
+
+menu-valley-scream-v58.mp3
+User-supplied scream, trimmed from the second scream onset at 1.28 seconds, same peak headroom.
