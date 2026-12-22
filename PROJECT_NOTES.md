@@ -15,7 +15,7 @@
 ## 變更日誌
 
 ### 2026-12-22｜v59（本機待補錄）
-- 老吳：V59-WU-RIBBON-01.wav；阿澈：V59-CHE-RIBBON-01.wav；林學姐：V59-LIN-RIBBON-01.wav。保留小彤「可是我真的有看到……」及所有前後演出；三處暫設 silent:true，不重複利用不同內容的舊錄音。
+- 老吳：V59-WU-RIBBON-01.wav；阿哲：V59-CHEOL-RIBBON-01.wav；林學姐：V59-LIN-RIBBON-01.wav。阿澈不開口，改由阿哲吐槽「我才被你的叫聲嚇一跳勒」。保留小彤「可是我真的有看到……」及所有前後演出；三處暫設 silent:true，不重複利用不同內容的舊錄音。
 
 ### 2026-12-22｜v58
 - [正式部署](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51082134704) 成功；首頁及剪輯音檔 HTTP 200 且逐位元一致，WebKit/Chromium 實際公開站預先解碼、同意後播放及開始故事停止均通過。
