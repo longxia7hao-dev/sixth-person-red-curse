@@ -41,6 +41,7 @@ grove("fork","兩道車轍",[
  narr("阿澈避開了碎石。背後相機撞上石階，阿哲蹲下來找電池蓋。",{},"kept"),
  narr("兩條路上都有隊友的聲音。等在這裡，老吳的腳只會更腫。")
 ],[choice("留在原地，等五人都碰到彼此再走","waitFive","sMos",4,1),choice("分兩路搶時間，喊全名聯絡","scatter","sMos",34,-2)]);
+const scatterSurvivedReaction={"bg":"root0","cast":"","sixth":null,"grade":"cold","lines":[["旁白","五個人的全名在霧裡疊成一片。等大家重新碰到彼此，每個人都說，剛才有人用自己的聲音應了一聲。",{"silent":true,"recordingCue":"V52-NAR-SCATTER-01"}],["林學姐","名字都喊出去了。等一下不管誰叫你，都別應。",{"silent":true,"recordingCue":"V52-LIN-SCATTER-01"}]]};
 function trailOutcome(f,fog){
  if(f.scatter&&f.seated&&fog>=55)return "voices";
  if(f.scatter&&f.kept&&f.privateFrame)return "battery";
