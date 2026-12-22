@@ -2,19 +2,18 @@
 
 ## 目前狀態
 
-- 本機 v59 待發布：依使用者原句調整 s01 紅絲帶三句對話，未改動小彤原句、其他劇情或索引。三句新版錄音均已接入。正式站仍為 v58。
-
-- 正式網站：v58，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`0e56884b564d75a1bf17f375ba54b4b16365cdf6`，2026-12-22（臺北時間）部署及線上驗證成功。
+- 正式網站：v59，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`c27b92f023dd7b38dcd2fbc301eaba1047cb4c45`，2026-12-22（臺北時間）部署及線上驗證成功。
 - v53（v52 補錄整合）：`fix/v52-story-continuity` 已快轉合併至 main 並推送。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
 - 16 個新錄音均已整合，對應 22 處台詞。recordingCue 保留作為舊存檔定位識別，已連接 voiceFile 並解除 silent。既有正確錄音、圖像、其他劇情與演出保留。
 - storyRevision 18：保存 v51 原始條件及新舊索引對照；依有效台詞索引映射，未把有條件台詞當固定索引；歷史遷移先完成後再進 v52 遷移。舊檔已在減霧場景或其後則保留當時霧值，不回溯重扣；新進場由旗標決定。既有結局圖鑑及手動槽不清除。
-- 快取版本：index.html game-version v58，camphor.js?v=53；puzzle.js、puzzle.css 未改。
+- 快取版本：index.html game-version v59，camphor.js?v=53；puzzle.js、puzzle.css 未改。
 - 尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
 
 ## 變更日誌
 
-### 2026-12-22｜v59（本機待發布）
+### 2026-12-22｜v59
+- [正式部署](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51097646639) 成功；首頁與三段新 MP3 HTTP 200、位元一致。WebKit／Chromium 手機實際正式站載入、播放三句錄音皆通過；自動閃現 500–503 ms、手動保留原設定，console 零錯誤。
 - 自動播放時，樹林紅衣女孩畫面只停留約 0.5 秒，無須等待小彤尖叫錄音結束；手動模式維持原 3.2 秒停留，尊重驚嚇開關。WebKit／Chromium 手機配音開關各測一輪，閃現實測 501–503 ms，無 console 錯誤。
 - 老吳：V59-WU-RIBBON-01.wav；阿哲：V59-CHEOL-RIBBON-01.wav；林學姐：V59-LIN-RIBBON-01.wav。阿澈不開口，改由阿哲吐槽「我才被你的叫聲嚇一跳勒」。保留小彤「可是我真的有看到……」及所有前後演出；三段新版錄音依檔名和語音辨識核對，阿哲採單獨上傳的最新版，不使用 ZIP 內已淘汰的阿澈錄音。
 
