@@ -2,17 +2,18 @@
 
 ## 目前狀態
 
-- 正式網站：v53，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`d105037cda5d83bf59bd436e18478cdb743a4287`，2026-12-22（臺北時間）部署及線上驗證成功。
+- 正式網站：v55，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`066365552f792526d45eda682f111ebf31a467f5`，2026-12-22（臺北時間）部署及線上驗證成功。
 - v53（v52 補錄整合）：`fix/v52-story-continuity` 已快轉合併至 main 並推送。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
 - 16 個新錄音均已整合，對應 22 處台詞。recordingCue 保留作為舊存檔定位識別，已連接 voiceFile 並解除 silent。既有正確錄音、圖像、其他劇情與演出保留。
 - storyRevision 18：保存 v51 原始條件及新舊索引對照；依有效台詞索引映射，未把有條件台詞當固定索引；歷史遷移先完成後再進 v52 遷移。舊檔已在減霧場景或其後則保留當時霧值，不回溯重扣；新進場由旗標決定。既有結局圖鑑及手動槽不清除。
-- 快取版本：index.html game-version v53，camphor.js?v=53；puzzle.js、puzzle.css 未改。
+- 快取版本：index.html game-version v55，camphor.js?v=53；puzzle.js、puzzle.css 未改。
 - 尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
 
 ## 變更日誌
 
 ### 2026-12-22｜v55
+- 正式 GitHub Pages [部署紀錄](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51073364575) 成功；首頁、指定圖片、camphor.js 皆 HTTP 200 且與本機一致。WebKit／Chromium 375×812 實際公開網址載圖、停留及切換通過，console 無錯誤。
 - 小彤目擊紅衣女孩時改用玩家指定的縮瞳定稿，畫面解析度 1152×1728，僅無損移除 JPEG 中繼資料。保留原有場景次序、3.2 秒停留、切換及音效。
 - WebKit／Chromium 各測 360×640、375×812、390×844、1280×800，八項皆通過，console 無錯誤；storyRevision 18 不變。
 
