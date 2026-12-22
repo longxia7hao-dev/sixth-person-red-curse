@@ -2,17 +2,18 @@
 
 ## 目前狀態
 
-- 正式網站：v55，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`066365552f792526d45eda682f111ebf31a467f5`，2026-12-22（臺北時間）部署及線上驗證成功。
+- 正式網站：v56，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`37d18806481e1c58fc15ddb5eb2c357491e52140`，2026-12-22（臺北時間）部署及線上驗證成功。
 - v53（v52 補錄整合）：`fix/v52-story-continuity` 已快轉合併至 main 並推送。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
 - 16 個新錄音均已整合，對應 22 處台詞。recordingCue 保留作為舊存檔定位識別，已連接 voiceFile 並解除 silent。既有正確錄音、圖像、其他劇情與演出保留。
 - storyRevision 18：保存 v51 原始條件及新舊索引對照；依有效台詞索引映射，未把有條件台詞當固定索引；歷史遷移先完成後再進 v52 遷移。舊檔已在減霧場景或其後則保留當時霧值，不回溯重扣；新進場由旗標決定。既有結局圖鑑及手動槽不清除。
-- 快取版本：index.html game-version v55，camphor.js?v=53；puzzle.js、puzzle.css 未改。
+- 快取版本：index.html game-version v56，camphor.js?v=53；puzzle.js、puzzle.css 未改。
 - 尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
 
 ## 變更日誌
 
 ### 2026-12-22｜v56
+- [正式部署](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51075486959) 成功；無參數公開網址首頁、新配樂、縮瞳圖皆 HTTP 200 且與本機逐位元相同。WebKit/Chromium 1280×720 實際 HUD 操作、音樂啟停皆通過，console 無錯誤。音樂實際主觀聽感仍待使用者試聽。
 - 舞台超寬根因：foglayer 寬 160% 且 fogWipe 左右超出 20% 並動畫位移，舊 1280px 舞台測得 scrollWidth 1703～1756px。新增等大小 clip 特效層，把 HUD 與特效隔離，stage 亦使用 overflow:clip。
 - 打字機保留首點補完再點推進；新增 pointerdown 綁定當前台詞，避免按下時未讀完、放開剛完成造成跳句；自動播放及原錄音不變。
 - 設定 100% 寬按鈕的水平 margin 造成 2px 溢出，改成零水平 margin；環境音量獨立對齊三滑桿；設定內容可垂直捲、關閉鍵固定在底部。結局圖鑑深色捲軸、主目錄上方留白與底部不透明漸層、物品只留底部關閉鍵。
