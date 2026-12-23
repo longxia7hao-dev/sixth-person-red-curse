@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta name="game-version" content="v62">
+<meta name="game-version" content="v63">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -1061,8 +1061,7 @@ function faceState(key,look){
   return (f.looks&&f.looks[look])||f;
 }
 var CHARS=FACES;
-Object.keys(FACES).forEach(function(k){var f=FACES[k];
-  if(f.looks)Object.keys(f.looks).forEach(function(l){var im=new Image();im.src=f.looks[l].img})});
+// Character variants load when first shown; the inline original-portrait previews cover cold loads.
 function actorHTML(key,look){
   var f=FACES[key],st=faceState(key,look);
   return '<div class="figWrap"><img class="charImg" src="'+st.img+'" alt="'+f.name+'">'
@@ -1220,7 +1219,7 @@ var BG={homePack:"./assets/home0.webp",homeFall:"./assets/home1.webp",creek:"./a
    opposite directions; these focal points keep the subject in frame both
    ways — above all the half face in the ward window's top corner */
 var BG_POS={girlTrailFollow:"74% 42%",girlStreamFollow:"71% 42%",girlShrinePhoto:"61% 48%",girlBridgeAttackClose:"center 44%",girlBridgeTogether:"50% 43%",p18:"center 42%",zhePossession:"center 42%",wardEmpty:"31% 44%",amaImpact:"center 45%",amaClose:"center 49%",amaHands:"54% 44%",homePack:"62% 38%",homeFall:"16% 46%",ambulance:"44% 44%",amaWindow:"72% 8%"};
-["homePack","homeFall","ambulance","amaBed","amaWindow","talisman","amaImpact","amaClose","amaHands","amaHandsAfter","wardEmpty"].forEach(function(k){var im=new Image();im.src=BG[k]});
+// Load only the opening or resumed background before entering.
 var SPEAKER_KEY={"阿澈":"you","林學姐":"lin","阿哲":"zhe","小彤":"tong","老吳":"wu","阿嬤":"ama"};
 var state,typing=false,typeTimer=null,currentLine=null,awaitingChoice=false,started=false,menuAdmitted=false,menuAdmittedAt=0,textSpeed=1;
 function freshState(){return {hutRun:Date.now().toString(36),scene:null,lineIdx:0,fog:35,trust:0,clues:{},flags:{},history:[],visited:0,backlog:[],photos:{}}}
@@ -1437,6 +1436,22 @@ function applyRain(){
   rc.style.opacity=op;
   rc.style.transition="opacity 1.6s ease";
 }
+const sceneImageCache=new Map();
+function sceneImage(name){
+  const url=BG[name]||BG.trail;
+  let item=sceneImageCache.get(url);
+  if(item)return item;
+  const im=new Image();im.fetchPriority="high";
+  item={im,ready:false,promise:null};
+  item.promise=new Promise((resolve,reject)=>{
+    im.onload=()=>{item.ready=true;resolve(im)};
+    im.onerror=()=>{sceneImageCache.delete(url);reject(Error("畫面載入失敗"))};
+  });
+  sceneImageCache.set(url,item);
+  im.src=url;
+  if(sceneImageCache.size>12)sceneImageCache.delete(sceneImageCache.keys().next().value);
+  return item;
+}
 function setBg(name,zoom,instant){
   var push=({p84:1.02,p85:1.09,p86:1.16,paperTurn:1.32,p3:1.12})[name];
   stage.classList.toggle("paper-sequence",!!push);
@@ -1450,7 +1465,7 @@ function setBg(name,zoom,instant){
   stage.classList.toggle("seizure-bg",name==="amaSeizure");
   stage.classList.toggle("window-bg",name==="amaWindow");
   stage.classList.toggle("ward-bg",["p68","p69","wardCharm","hospital","amaBed","amaSeizure","amaWindow","homePack","homeFall","ambulance","amaImpact","amaClose","amaHands","amaHandsAfter","wardEmpty"].indexOf(name)>=0);
-  bgEl.style.opacity=0;
+  bgEl.style.opacity=1;
   var myBG=++bgEpoch;stage.dataset.storyBg=name;
   function applyBackground(){
     if(myBG!==bgEpoch)return;
@@ -1461,8 +1476,20 @@ function setBg(name,zoom,instant){
     bgEl.style.animation="none";void bgEl.offsetWidth;bgEl.style.animation="";
     bgEl.style.opacity=1;
   }
-  if(instant||stage.classList.contains("forest-view")||/^root/.test(name)||FOLLOW_PHOTOS[name]||name==="wardAnswerSmile"||name==="p18"||name==="zhePossession"||name==="safeGirlFar"||name==="safeGirlClose"||name==="mosGuide"||name==="mosTurn"||name==="mosFace"||name==="paperBridgeShudder"||name==="paperBridgeInk"||(name==="p3"&&stage.dataset.paperPrelude))applyBackground();
-  else setTimeout(applyBackground,REDUCED||name==="amaImpact"||name==="amaClose"?0:300);
+  const immediate=instant||stage.classList.contains("forest-view")||/^root/.test(name)||FOLLOW_PHOTOS[name]||name==="wardAnswerSmile"||name==="p18"||name==="zhePossession"||name==="safeGirlFar"||name==="safeGirlClose"||name==="mosGuide"||name==="mosTurn"||name==="mosFace"||name==="paperBridgeShudder"||name==="paperBridgeInk"||(name==="p3"&&stage.dataset.paperPrelude);
+  const item=sceneImage(name);
+  function ready(){
+    if(myBG!==bgEpoch)return;
+    // Keep the preceding frame visible while a new image downloads.
+    if(immediate||REDUCED||name==="amaImpact"||name==="amaClose"||!bgEl.style.backgroundImage){applyBackground();return;}
+    bgEl.style.opacity=0;
+    setTimeout(applyBackground,300);
+  }
+  if(item.ready)ready();
+  else item.promise.then(ready).catch(()=>{
+    if(myBG!==bgEpoch)return;
+    const retry=sceneImage(name);retry.promise.then(ready).catch(()=>{if(myBG===bgEpoch){bgEl.style.opacity=1;toast("畫面載入中，網路連線可能不穩。")}});
+  });
 }
 function fogWipe(){
   if(REDUCED)return;
@@ -2364,11 +2391,8 @@ var originalAudio=(function(){
     if(voiceDuck&&ctx)voiceDuck.gain.setTargetAtTime(on?.38:1,ctx.currentTime,on?.065:.10);
     setSfxMix(scareVol);baseline();
   }
-  function preload(){
-    ["storm-distant","storm-thunder-1","storm-thunder-2","sfx-trail-howl","sfx-girl-bridge-reveal","sfx-girl-bridge-pull","sfx-girl-follow-distant-laugh","sfx-girl-follow-far-cry","sfx_camera_shutter","sfx-moshin-cackle","sfx-zhe-possession-scream","sfx-girl-ward-close-cry","sfx-ward-wet-steps","sfx-paper-bridge-laugh-hit","sfx-paper-bridge-laugh-tail","sfx-ama-fall-glass-impact","sfx-ward-window-impact","sfx-door-knocks-sharp","sfx-door-knocks-echo","sfx-door-knock-inside","sfx-paper-rustle","stinger-03-paper-effigy","sfx-temple-bell-far",
-    "stinger-01-red-reveal","sfx-branch-snap","sfx-heartbeat-loud","sfx-fog-exhale"].forEach(function(x){
-      try{audioFile(x).catch(function(){})}catch(_){}
-    });
+  function preload(names){
+    (names||[]).forEach(function(x){try{audioFile(x).catch(function(){})}catch(_){}});
   }
   return {enter:enter,set:set,one:one,weather:weather,duck:duck,hush:hush,preload:preload,stopShots:stopShots,stopCueLines:stopCueLines,
     setHauntVolume:setSfxMix,setFogMix:setFogMix,voice:voice,setAmbient:mix,
@@ -2487,18 +2511,50 @@ function openingCast(){
   });
   Promise.all(pending).then(function(ready){if(ready.every(Boolean))wrap.dataset.ready="1";});
 }
+let startingGame=false;
+function entryAssets(entry){
+  const save=entry?.current;
+  const saved=save?.state;
+  const scene=saved?.scene==="__r"?save?.reaction:SCENES[saved?.scene||"s00"];
+  const flags=saved?.flags||{};
+  const lines=(scene?.lines||SCENES.s00.lines).filter(l=>(!l.when||flags[l.when])&&(!l.unless||!flags[l.unless]));
+  const line=lines[Math.min(saved?.lineIdx||0,Math.max(0,lines.length-1))]||SCENES.s00.lines[0];
+  return {bg:line.opt?.bg||save?.bg||scene?.bg||"homePack",line};
+}
 function startGame(entry){
+  if(!menuAdmitted||started||startingGame)return;
+  startingGame=true;
+  const btn=$(entry?"#continueBtn":"#startBtn"),label=entry?"繼續遊戲":"開始遊戲";
+  btn.textContent="載入畫面與配音…";btn.disabled=true;
+  const other=$(entry?"#startBtn":"#continueBtn");other.disabled=true;
+  let ctx=null;
+  try{if(voiceOn||soundOn||scareOn){ctx=ensureAudio();if(ctx.state!=="running")ctx.resume().catch(()=>{})}}catch(_){}
+  const a=entryAssets(entry),wait=[sceneImage(a.bg).promise];
+  if(ctx&&voiceOn&&voiceVol>0&&a.line.opt?.voiceFile&&!a.line.opt.silent)wait.push(voiceBuffer(a.line.opt.voiceFile,ctx,a.line.who==="旁白"));
+  let deadline;
+  Promise.race([Promise.all(wait),new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error("timeout")),16000)})]).then(()=>{
+    clearTimeout(deadline);startingGame=false;btn.disabled=false;other.disabled=false;btn.textContent=label;
+    beginGame(entry);
+  }).catch(()=>{
+    clearTimeout(deadline);startingGame=false;btn.disabled=false;other.disabled=false;btn.textContent="載入未完成，點此重試";
+    const image=sceneImageCache.get(BG[a.bg]||BG.trail);
+    if(image&&!image.ready){sceneImageCache.delete(BG[a.bg]||BG.trail);image.im.src="";}
+    if(a.line.opt?.voiceFile){recordedVoiceCache.delete(a.line.opt.voiceFile);voiceByteCache.delete(a.line.opt.voiceFile+(a.line.who==="旁白"?"?mix=tempo112":""));}
+    toast("網路載入尚未完成，請再點一次。存檔已保留。");
+  });
+}
+function beginGame(entry){
   if(!menuAdmitted||started)return;
   started=true;
   $("#stage").inert=false;$("#dialogueZone").inert=false;
   menuWeather.stop(520);
   stopMenuBolt(true);
-  if(scareOn||voiceOn)ensureAudio();
+  if(scareOn||voiceOn){try{ensureAudio()}catch(_){}}
   $("#opening").classList.add("gone");
   setTimeout(function(){$("#opening").style.display="none";sizeRain()},1150);
   if(entry){(entry.seen||[]).forEach(k=>seenLines.add(k));branches=entry.branches.slice();syncBranches();restore(entry.current);if(Number.isInteger(entry.pendingChoice)&&awaitingChoice&&SCENES[state.scene]?.choices?.[entry.pendingChoice])pick(SCENES[state.scene].choices[entry.pendingChoice],entry.pendingChoice);else if(currentLine)speakLine(currentLine);}
   else {clearAutoSave();state=freshState();setFog(state.fog);gotoScene("s00");}
-  setSound(soundOn);if(scareOn)originalAudio.preload();
+  setSound(soundOn);
 }
 let pendingNewRun=null,newRunFocus=null;
 function confirmNewRun(action){
@@ -2604,7 +2660,7 @@ function loadAudioPrefs(){
   setScare(scareOn);syncSettings();audioPrefsReady=true;
 }
 function fetchVoiceFile(url,retried){
-  return fetch(url).catch(function(e){
+  return fetch(url,{priority:"high"}).catch(function(e){
     if(retried)throw e;
     return null;
   }).then(function(r){
@@ -2615,12 +2671,22 @@ function fetchVoiceFile(url,retried){
     throw Error("Voice unavailable");
   });
 }
+const voiceByteCache=new Map();
+function voiceBytes(id,narrated){
+  const key=id+(narrated?"?mix=tempo112":"");
+  let pending=voiceByteCache.get(key);
+  if(!pending){
+    pending=fetchVoiceFile("./voice/"+encodeURIComponent(id)+".mp3"+(narrated?"?mix=tempo112":""),false).then(r=>r.arrayBuffer()).catch(e=>{voiceByteCache.delete(key);throw e});
+    voiceByteCache.set(key,pending);
+    if(voiceByteCache.size>4)voiceByteCache.delete(voiceByteCache.keys().next().value);
+  }
+  return pending;
+}
 function voiceBuffer(id,ctx,narrated){
   var pending=recordedVoiceCache.get(id);
   if(pending)recordedVoiceCache.delete(id);
-  else pending=fetchVoiceFile("./voice/"+encodeURIComponent(id)+".mp3"+(narrated?"?mix=tempo112":""),false)
-    .then(function(r){return r.arrayBuffer()})
-    .then(function(b){return ctx.decodeAudioData(b)}).catch(function(e){
+  else pending=voiceBytes(id,narrated)
+    .then(function(b){return ctx.decodeAudioData(b.slice(0))}).catch(function(e){
     if(recordedVoiceCache.get(id)===pending)recordedVoiceCache.delete(id);
     throw e;
   });
@@ -2689,6 +2755,11 @@ function playRecordedVoice(id,line,take,force){
       }
     };
     src.start();
+    const upcoming=storyLineSet[state.lineIdx+1];
+    if(upcoming?.opt?.voiceFile&&!upcoming.opt.silent)voiceBuffer(upcoming.opt.voiceFile,ctx,upcoming.who==="旁白").catch(()=>{});
+    // Warm the next actual visual, not every ending image.
+    if(upcoming?.opt?.bg)sceneImage(upcoming.opt.bg).promise.catch(()=>{});
+    if(state.scene==="s00"&&state.lineIdx===0&&scareOn)originalAudio.preload(["sfx-ama-fall-glass-impact","sfx-ward-window-impact"]);
     if(line.opt&&line.opt.mimic)mimicVoiceCue(take);
     else perform(line,true);
   }).catch(unavailable);
@@ -3768,7 +3839,7 @@ var menuWeather=(function(){
     if(!soundOn||!menuAdmitted||started||document.hidden)return;
     try{
       wire();
-      ["menu-rain-loop","menu-thunder-1","menu-thunder-2","menu-lament-loop"].forEach(function(a){load(a).catch(function(){});});
+      // Rain and lament are loaded below; thunder is loaded on its own cue.
       if(ctx.state==="running")play();
       else ctx.resume().then(play).catch(function(){});
     }catch(e){}
@@ -3806,7 +3877,7 @@ FOCUS_BG.safeGirlFar=FOCUS_BG.safeGirlClose=1;
 Object.assign(BG,{paperBridgeGrip:"./assets/paper-bridge-grip.webp",paperBridgeInk:"./assets/paper-bridge-ink.webp",
   paperBridgeShudder:"./assets/paper-bridge-shudder-base.webp",paperBridgeFall:"./assets/paper-bridge-fall.webp",paperBridgeWater:"./assets/paper-bridge-water-cry.webp",paperBridgeUp:"./assets/paper-bridge-up-reach.webp"});
 ["paperBridgeGrip","paperBridgeInk","paperBridgeShudder","paperBridgeFall","paperBridgeWater","paperBridgeUp"].forEach(function(k){FOCUS_BG[k]=1;});
-[BG.p18,BG.zhePossession].forEach(function(url){var im=new Image();im.src=url});
+// Deferred until the actual scene.
 BG.p24=BG.stone;
 BG.p104=CLUES.oldGroup.img;
 BG.p107=CLUES.register.img;
@@ -3834,13 +3905,16 @@ BG.girlTrailFollow='./assets/girl-follow-ridge.webp';
 BG.girlStreamFollow='./assets/girl-follow-stream.webp';
 BG.girlShrinePhoto='./assets/girl-follow-shrine-photo.webp';
 FOCUS_BG.girlBridgeNear=1;
-[BG.p10,BG.p58,BG.girlBridgeNear].forEach(function(url){var im=new Image();im.src=url});
-[24,84,85,86,3].forEach(function(i){var im=new Image();im.src=BG['p'+i]});
+// Deferred until the actual scene.
+// Deferred until the actual scene.
 
 bgEl.style.backgroundImage="url("+BG.trail+")";
 setFog(35);
 openingCast();
 menuWeather.prepareCry();
+const warmEntry=entryAssets(autoEntry);
+sceneImage(warmEntry.bg).promise.catch(()=>{});
+if(warmEntry.line.opt?.voiceFile&&!warmEntry.line.opt.silent)voiceBytes(warmEntry.line.opt.voiceFile,warmEntry.line.who==="旁白").catch(()=>{});
 $("#enterMenuBtn").addEventListener("click",function(){
   if(menuAdmitted)return;
   menuAdmitted=true;menuAdmittedAt=performance.now();userInteracted=true;menuWeather.request();menuWeather.cry();
