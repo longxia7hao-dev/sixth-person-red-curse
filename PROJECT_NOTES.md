@@ -2,19 +2,20 @@
 
 ## 目前狀態
 
-- 本機 v61 待發布：修正第一輪報數後小彤呼喚音檔靜音問題。原 v60 聲音剪輯淡出先於 seek，造成零有效訊號。改以 atrim→重新設定時間戳→短淡入出，輸出 -17.15 LUFS、峰值 -2.22 dBTP；播放增益 .55，略微壓低背景。正式站仍 v60。
+- v61 修正：修正第一輪報數後小彤呼喚音檔靜音問題。原 v60 聲音剪輯淡出先於 seek，造成零有效訊號。改以 atrim→重新設定時間戳→短淡入出，輸出 -17.15 LUFS、峰值 -2.22 dBTP；播放增益 .55，略微壓低背景。正式站已更新至 v61。
 
-- 正式網站：v60，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`120b576f8eb563cd7acf2133e981cd10baeaea0d`，2026-12-22（臺北時間）部署及線上驗證成功。
+- 正式網站：v61，[遊戲網址](https://longxia7hao-dev.github.io/sixth-person-red-curse/)。程式發布提交：`bc90a14b3845878d9e00b5858c94e6baf69507ac`，2026-12-23（臺北時間）部署及線上驗證成功。
 - v53（v52 補錄整合）：`fix/v52-story-continuity` 已快轉合併至 main 並推送。
 - 純靜態架構：index.html（劇本、遊戲介面、引擎）、camphor.js（樹頭伯）、puzzle.js（拼照片）。不引入框架、打包工具。
 - 16 個新錄音均已整合，對應 22 處台詞。recordingCue 保留作為舊存檔定位識別，已連接 voiceFile 並解除 silent。既有正確錄音、圖像、其他劇情與演出保留。
 - storyRevision 19（沿用 v53 的 revision 18 遷移並新增 v60 病房存檔對照）：保存 v51 原始條件及新舊索引對照；依有效台詞索引映射，未把有條件台詞當固定索引；歷史遷移先完成後再進 v52 遷移。舊檔已在減霧場景或其後則保留當時霧值，不回溯重扣；新進場由旗標決定。既有結局圖鑑及手動槽不清除。
-- 快取版本：index.html game-version v60，camphor.js?v=53；puzzle.js、puzzle.css 未改。
+- 快取版本：index.html game-version v61，camphor.js?v=53；puzzle.js、puzzle.css 未改。
 - 尚未以實體 iPhone/iOS Safari 觸控或耳機驗收；測試為本機 WebKit、Chromium 的手機與桌機尺寸。
 
 ## 變更日誌
 
-### 2026-12-23｜v61（本機待發布）
+### 2026-12-23｜v61
+- [正式部署](https://github.com/longxia7hao-dev/sixth-person-red-curse/actions/runs/51244682617) 成功；首頁及兩支新音檔 HTTP 200、逐位元相符。正式網址 390×844 WebKit／Chromium 各自動及手動四組確認兩次有效音訊波形、無語音重疊、console 零錯誤。
 - 依使用者修正，GIRL-CALL-XIAOTONG 原檔第一聲在小彤報二後出現（0.12–2.47 秒，增益 .42），第二聲在林學姐報五後（3.88–5.66 秒，增益 .55）。兩次都等報數播完，保留自然停頓；第二次報數不變。手機雙引擎自動及手動四組完整序列實測非零波形，第一聲至三約 2.51–3.08 秒、第二聲至小彤約 1.96–2.53 秒，兩音均不重疊。
 - 小彤呼喚同一原 WAV 第二聲，修正剪輯順序與音量，使用新檔名防止快取舊靜音 MP3。原劇情、配音與第二輪報數不動。雙引擎八組測試通過，實際解碼峰值 0.774、RMS 0.121–0.123；配音及呼喚無重疊，未侵入其他段落。
 
